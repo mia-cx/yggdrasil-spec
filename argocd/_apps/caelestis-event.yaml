@@ -8,7 +8,7 @@ spec:
   project: default
   sources:
     - repoURL: https://github.com/mia-cx/Caelestis.git
-      targetRevision: 67081c307d6d4c5ed9ec0ac9c047b6a55a274daa
+      targetRevision: 70bfc4bf36a27faf4edaf1ac268babfb0a6ba3c1
       path: deploy/helm/caelestis
       helm:
         releaseName: event
