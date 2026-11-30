@@ -1,0 +1,34 @@
+replicaCount: 1
+image:
+  repository: docker.io/miacx/caelestis-backend
+  tag: 1.10.0
+  digest: sha256:a4baf33b06d9b24a86a959f187b4b07dc7d2c0b9a7e32dd7724652555ce0ee26
+  pullPolicy: IfNotPresent
+frontend:
+  image:
+    repository: docker.io/miacx/caelestis-frontend
+    tag: 1.1.0
+    digest: sha256:f84882de3a8d8e2182795c495245ccb20f5378142ada0ef3c84036855afaf40c
+    pullPolicy: IfNotPresent
+
+server:
+  name: Caelestis Green
+  origin: https://green.caelest.is
+  description: Team Green's own server for Wplace events.
+  season: 0
+  basePath: /backend
+  openAccess: false
+  eventServer: true
+  existingSecret: caelestis-server
+
+database:
+  adapter: sqlite
+
+storage:
+  adapter: filesystem
+persistence:
+  storageClass: longhorn
+  size: 5Gi
+
+nodeSelector:
+  kubernetes.io/arch: amd64

@@ -1,0 +1,33 @@
+## Caelestis Green — Team Green's own Caelestis event server, sharing nothing with event.caelest.is or caelest.is
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: caelestis-green
+  namespace: argocd
+spec:
+  project: default
+  sources:
+    - repoURL: https://github.com/mia-cx/Caelestis.git
+      targetRevision: ceafd741488dd31ef94d9bdf599fa22f58d42e0a
+      path: deploy/helm/caelestis
+      helm:
+        releaseName: green
+        valueFiles:
+          - $values/argocd/caelestis-green/values.yaml
+    - repoURL: git@github.com:mia-cx/yggdrasil-spec.git
+      targetRevision: main
+      ref: values
+    - repoURL: git@github.com:mia-cx/yggdrasil-spec.git
+      targetRevision: main
+      path: argocd/caelestis-green
+      directory:
+        exclude: '{values.yaml,README.md}'
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: caelestis-green
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
