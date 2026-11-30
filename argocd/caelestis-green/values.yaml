@@ -1,14 +1,14 @@
 replicaCount: 1
 image:
   repository: docker.io/miacx/caelestis-backend
-  tag: 1.11.1
-  digest: sha256:34bdc769dad766a725922bfe859d947687c9a71dd20158c9d14bfac54596efd8
+  tag: 1.12.0
+  digest: sha256:a57e92a7dbd51b232f709bbb02723cd426d873999ad3842e7c909001be43d5ff
   pullPolicy: IfNotPresent
 frontend:
   image:
     repository: docker.io/miacx/caelestis-frontend
-    tag: 1.1.0
-    digest: sha256:ce45666b2b9ca534d9f40f59f0247347f9af930acc1d0bd7704dca71a5b84379
+    tag: 1.2.0
+    digest: sha256:372e550e0c34b104f13c9b8a0d1b4b56896abc0311847f4e08ad0eb5a4ee32d0
     pullPolicy: IfNotPresent
 
 server:
@@ -19,6 +19,7 @@ server:
   basePath: /backend
   openAccess: false
   eventServer: true
+  clientIpHeader: x-forwarded-for
   existingSecret: caelestis-server
 
 database:
