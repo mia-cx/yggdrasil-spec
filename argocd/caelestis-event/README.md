@@ -11,8 +11,8 @@ objects on one 5 GiB Longhorn volume. Traefik routes `/backend` to the backend a
 the frontend; HTTP redirects to HTTPS. The `caelestis-event-tls` certificate renews through the
 `letsencrypt-cloudflare` issuer.
 
-Values pin backend 1.13.0 and frontend 1.2.0 by Docker Hub digest; the Application pins the chart to
-the backend 1.13.0 release commit `3e021f0c2fd703f7abf57f2127eb1c300bf6455f`.
+Values pin backend 1.14.0 and frontend 1.2.0 by Docker Hub digest; the Application pins the chart to
+the backend 1.14.0 release commit `91211645edc9e3a5ff458a5142145bcff6945ab8`.
 
 Provisioning:
 
