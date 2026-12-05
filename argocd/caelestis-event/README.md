@@ -7,8 +7,9 @@ A Caelestis server for Wplace events, separate from the main server at `caelest.
 database, storage, or tokens with it, so painters invited here see only this server's templates.
 
 The upstream Helm chart runs the Bun backend and Node frontend in one pod, with SQLite and template
-objects on one 5 GiB Longhorn volume. Traefik routes `/backend` to the backend and everything else to
-the frontend; HTTP redirects to HTTPS. The `caelestis-event-tls` certificate renews through the
+objects on one 30 GiB Longhorn volume; tile snapshots for timelapses and stats need the room.
+Traefik routes `/backend` to the backend and everything else to the frontend; HTTP redirects to
+HTTPS. The `caelestis-event-tls` certificate renews through the
 `letsencrypt-cloudflare` issuer.
 
 Values pin backend 1.14.0 and frontend 1.2.0 by Docker Hub digest; the Application pins the chart to
