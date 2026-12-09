@@ -24,8 +24,9 @@ Wplace limits tile requests per source address, so each shard sends from 64 addr
 | 1     | `11`        | `02:00:00:00:00:11` | `<delegated /56>:11::/64` via `fe80::ff:fe00:11` |
 
 OPNsense's `routed64` plugin hook (`/usr/local/etc/inc/plugins.inc.d/routed64.inc`) installs
-these routes for every ID from `10` to `1f` whenever the delegated prefix changes. A LAN pass
-rule lets the whole delegated /56 out, through a Dynamic IPv6 Host alias that follows the prefix.
+these routes for every ID from `10` to `1f` whenever the delegated prefix changes. The LAN rule
+`routed64` passes IPv6 from any source, since OPNsense aliases can't follow a /56. The hook's
+off-box copy, with restore steps, is `~/.config/yggdrasil/opnsense/routed64.inc` on Pegasus.
 
 Proxmox's MAC filter would drop the pods' MACs, but it applies only while the datacenter
 firewall is on; it is off. Set `macfilter: 0` on the node VMs before turning it on.
@@ -57,8 +58,8 @@ hours. It stays suspended until wpa-merge streams its pages: a whole-canvas merg
      --from-literal=R2_ACCESS_KEY_ID=… --from-literal=R2_SECRET_ACCESS_KEY=…
    ```
 
-2. On an OPNsense reinstall, restore the `routed64` hook file: config backups carry the alias
-   and the rule, but not the hook.
+2. On an OPNsense reinstall, restore the `routed64` hook file: config backups carry the rule,
+   but not the hook.
 
 ## Multus
 
