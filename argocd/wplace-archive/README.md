@@ -23,7 +23,9 @@ Wplace limits tile requests per source address, so each shard sends from 64 addr
 | 0     | `10`        | `02:00:00:00:00:10` | `<delegated /56>:10::/64` via `fe80::ff:fe00:10` |
 | 1     | `11`        | `02:00:00:00:00:11` | `<delegated /56>:11::/64` via `fe80::ff:fe00:11` |
 
-OPNsense also passes traffic from these /64s out of LAN.
+OPNsense's `routed64` plugin hook (`/usr/local/etc/inc/plugins.inc.d/routed64.inc`) installs
+these routes for every ID from `10` to `1f` whenever the delegated prefix changes. A LAN pass
+rule lets the whole delegated /56 out, through a Dynamic IPv6 Host alias that follows the prefix.
 
 Proxmox's MAC filter would drop the pods' MACs, but it applies only while the datacenter
 firewall is on; it is off. Set `macfilter: 0` on the node VMs before turning it on.
@@ -31,8 +33,8 @@ firewall is on; it is off. Set `macfilter: 0` on the node VMs before turning it 
 ## Adding a shard
 
 `[shard] count` in `config.yaml` is a power of two, so the next step is four shards. Copy a
-StatefulSet in `shards.yaml` with the next index, `SUBNET_ID`, MAC and `subPath`, create its
-directory on the media pool (below), and add its route in OPNsense.
+StatefulSet in `shards.yaml` with the next index, `SUBNET_ID`, MAC and `subPath`, and create its
+directory on the media pool (below). OPNsense already routes IDs `10` to `1f`.
 
 ## Storage
 
@@ -55,7 +57,8 @@ hours. It stays suspended until wpa-merge streams its pages: a whole-canvas merg
      --from-literal=R2_ACCESS_KEY_ID=… --from-literal=R2_SECRET_ACCESS_KEY=…
    ```
 
-2. Add the routes and the LAN pass rule in OPNsense.
+2. On an OPNsense reinstall, restore the `routed64` hook file: config backups carry the alias
+   and the rule, but not the hook.
 
 ## Multus
 
