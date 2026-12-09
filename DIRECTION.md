@@ -44,7 +44,7 @@ Mia's Nextcloud is a discoverable archive, built in three steps:
 
 1. Done (2026-11-25): byte-identical duplicates were merged and files were moved
    into the new layout, freeing 105.6 GiB. Personal areas are type-first:
-   `Photos/YYYY/YYYY-MM/`, `Documents/`, and `Videos/` for screen recordings.
+   `Documents/`, and `Videos/` for screen recordings.
    `Projects/<name>/` holds Patch, Prism Plaza and client work, organised by
    name. Releases are named `Releases/<release date> <title>/`, and each DAW
    session keeps its old versions in its own `versions/` folder. `Library/`
@@ -59,4 +59,7 @@ Mia's Nextcloud is a discoverable archive, built in three steps:
    Moving into External Storage changes file IDs and drops shares on the moved
    items.
 
-Photos stay in Nextcloud for now; Immich becomes their home later.
+Immich is the home for photos and camera video; Nextcloud holds no photo
+library. The former `Photos/` tree (30k files, 159 GiB) was uploaded to Immich
+on 2026-12-10 through its API, so Immich owns the files and dedups by checksum.
+Event folders became albums.
