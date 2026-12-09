@@ -1,0 +1,41 @@
+## Multus — extra pod network attachments (NetworkAttachmentDefinitions); see argocd/wplace-archive/README.md.
+## The DaemonSet wraps flannel's CNI config on every node and installs the reference CNI plugins
+## (macvlan, tuning, …) into /var/lib/rancher/k3s/data/cni, the directory k3s keeps across upgrades.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: multus
+  namespace: argocd
+  annotations:
+    # The CRD and the CNI before any app that declares a NetworkAttachmentDefinition.
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  project: default
+  sources:
+    # Keep both charts on the same version.
+    - repoURL: https://rke2-charts.rancher.io
+      chart: rke2-multus-crd
+      targetRevision: 4.3.204
+      helm:
+        releaseName: multus-crd
+    - repoURL: https://rke2-charts.rancher.io
+      chart: rke2-multus
+      targetRevision: 4.3.204
+      helm:
+        releaseName: multus
+        valuesObject:
+          config:
+            fullnameOverride: multus
+            cni_conf:
+              confDir: /var/lib/rancher/k3s/agent/etc/cni/net.d
+              binDir: /var/lib/rancher/k3s/data/cni/
+              kubeconfig: /var/lib/rancher/k3s/agent/etc/cni/net.d/multus.d/multus.kubeconfig
+              multusAutoconfigDir: /var/lib/rancher/k3s/agent/etc/cni/net.d
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kube-system
+  syncPolicy:
+    automated:
+      # Removing Multus leaves its CNI config on the nodes and breaks every new pod; take it out by hand.
+      prune: false
+      selfHeal: true

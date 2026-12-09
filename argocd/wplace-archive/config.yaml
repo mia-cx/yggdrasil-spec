@@ -1,0 +1,49 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: wplace-archive
+  namespace: wplace-archive
+data:
+  # Shared by every shard: WPA_SHARD_INDEX picks the shard, and WPA_EGRESS_PREFIX, set from
+  # the egress sidecar, replaces egress.prefix with the pod's own /64.
+  archive.toml: |
+    [source]
+    base_url  = "https://backend.wplace.live"
+    path_tmpl = "/files/s0/tiles/{x}/{y}.png"
+
+    [runtime]
+    fetch_concurrency = 256
+
+    [egress]
+    prefix        = "2001:db8::/64"  # replaced by the pod's /64
+    addresses     = 64
+    spread        = "flat"
+    per_lane_rate = 20               # req/s per address
+
+    [politeness]
+    global_max_rate   = 1200         # req/s per shard
+    min_poll_interval = "5s"
+    user_agent        = "wplace-archive/0.1"
+
+    [baseline]
+    refetch_404_every = "6h"
+
+    [storage]
+    path = "/data/store"
+
+    [publish]
+    every    = "6h"
+    dir      = "/data/timelapse"
+    bucket   = "wplace-timelapse"
+    endpoint = "https://492214885e7a580ccc1d141dfdb4dc5f.r2.cloudflarestorage.com"
+
+    [shard]
+    count = 2
+
+  # wpa-merge reads only [publish]; its dir holds the merge's own state.
+  merge.toml: |
+    [publish]
+    every    = "6h"
+    dir      = "/data/state"
+    bucket   = "wplace-timelapse"
+    endpoint = "https://492214885e7a580ccc1d141dfdb4dc5f.r2.cloudflarestorage.com"

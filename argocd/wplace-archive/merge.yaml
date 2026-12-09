@@ -1,0 +1,54 @@
+## Builds timelapse levels 7–11 and the root manifest and trends from the shards' uploads.
+## Suspended until wpa-merge streams pages: a whole-canvas merge holds ~11 GiB of pages today.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: merge
+  namespace: wplace-archive
+spec:
+  suspend: true
+  schedule: "30 */6 * * *"
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: wplace-archive-merge
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: merge
+              image: ghcr.io/mia-cx/wplace-archive@sha256:c6a34805d01b169b2eed0e530d007abbf08d18035a4ce34fec4fc711aaa824c7
+              command: [wpa-merge, /config/merge.toml]
+              env:
+                - name: R2_ACCESS_KEY_ID
+                  valueFrom:
+                    {
+                      secretKeyRef:
+                        { name: wplace-archive-r2, key: R2_ACCESS_KEY_ID },
+                    }
+                - name: R2_SECRET_ACCESS_KEY
+                  valueFrom:
+                    {
+                      secretKeyRef:
+                        { name: wplace-archive-r2, key: R2_SECRET_ACCESS_KEY },
+                    }
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: [ALL]
+              resources:
+                requests: { cpu: 500m, memory: 2Gi }
+                limits: { memory: 12Gi }
+              volumeMounts:
+                - { name: config, mountPath: /config, readOnly: true }
+                - { name: data, mountPath: /data, subPath: merge }
+          securityContext:
+            seccompProfile: { type: RuntimeDefault }
+          volumes:
+            - name: config
+              configMap: { name: wplace-archive }
+            - name: data
+              persistentVolumeClaim: { claimName: wplace-archive }
