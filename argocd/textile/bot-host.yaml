@@ -39,7 +39,7 @@ spec:
                   app: textile-bot-host
       containers:
         - name: server
-          image: ghcr.io/mia-cx/textile/server@sha256:4591d9b42ac6303faaecbf1fba3ce4aa3eaad60498121bb74bc0aff7165c3d0c
+          image: ghcr.io/mia-cx/textile/server@sha256:d734941fb850ef767f506ba22cef0e22bf8e39c8bca8fb3591c9df182244a994
           imagePullPolicy: IfNotPresent
           securityContext:
             allowPrivilegeEscalation: false
