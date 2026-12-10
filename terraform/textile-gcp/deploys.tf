@@ -106,3 +106,42 @@ resource "kubernetes_role_binding_v1" "deployer" {
     name      = google_service_account.deployer[each.key].email
   }
 }
+
+# `edit` doesn't cover the Secret Manager add-on's SecretProviderClasses, which
+# say which secrets each workload mounts. A deployer manages its own
+# namespace's; the secrets themselves stay readable only by the pods' account.
+resource "kubernetes_role_v1" "deployer_secret_mounts" {
+  for_each = local.environments
+
+  metadata {
+    name      = "textile-deployer-secret-mounts"
+    namespace = kubernetes_namespace_v1.textile[each.key].metadata[0].name
+  }
+
+  rule {
+    api_groups = ["secrets-store.csi.x-k8s.io"]
+    resources  = ["secretproviderclasses"]
+    verbs      = ["get", "list", "watch", "create", "update", "patch", "delete"]
+  }
+}
+
+resource "kubernetes_role_binding_v1" "deployer_secret_mounts" {
+  for_each = local.environments
+
+  metadata {
+    name      = "textile-deployer-secret-mounts"
+    namespace = kubernetes_namespace_v1.textile[each.key].metadata[0].name
+  }
+
+  role_ref {
+    api_group = "rbac.authorization.k8s.io"
+    kind      = "Role"
+    name      = kubernetes_role_v1.deployer_secret_mounts[each.key].metadata[0].name
+  }
+
+  subject {
+    api_group = "rbac.authorization.k8s.io"
+    kind      = "User"
+    name      = google_service_account.deployer[each.key].email
+  }
+}
