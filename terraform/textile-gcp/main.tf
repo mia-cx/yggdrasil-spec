@@ -33,6 +33,8 @@ locals {
     "storage-secret"               = "STORAGE_SECRET"
     "storage-access-client-id"     = "STORAGE_ACCESS_CLIENT_ID"
     "storage-access-client-secret" = "STORAGE_ACCESS_CLIENT_SECRET"
+    # The Cloudflare Tunnel token cloudflared runs with, beside the bot hosts.
+    "tunnel-token" = "TUNNEL_TOKEN"
   }
 
   # Every environment's secrets, keyed by Secret Manager ID.
@@ -174,6 +176,12 @@ resource "google_container_cluster" "textile" {
 
   # Autopilot enables Workload Identity (pool textile-515510.svc.id.goog) and
   # Dataplane V2, which enforces NetworkPolicy.
+
+  # Pods mount their Secret Manager secrets as files through the CSI driver,
+  # as their own Workload Identity, so no secret is copied into Kubernetes.
+  secret_manager_config {
+    enabled = true
+  }
 
   deletion_protection = true
 }
