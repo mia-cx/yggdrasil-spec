@@ -1,0 +1,17 @@
+## Single-replica Longhorn StorageClass on the disks tagged `nvme`: the qcow2 disk on Athena's
+## 2 TB NVMe that hydra-olympus-1 mounts at /var/lib/longhorn-nvme. Pods on other nodes reach
+## the replica over the network. Only volumes of this class land on that disk (see
+## argocd/longhorn/defaults.yaml).
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: longhorn-nvme
+provisioner: driver.longhorn.io
+allowVolumeExpansion: true
+reclaimPolicy: Delete
+volumeBindingMode: Immediate
+parameters:
+  numberOfReplicas: "1"
+  diskSelector: "nvme"
+  staleReplicaTimeout: "30"
+  fsType: "ext4"

@@ -5,4 +5,4 @@ kind: Kustomization
 resources:
   - https://raw.githubusercontent.com/longhorn/longhorn/v1.12.2/deploy/longhorn.yaml
 patches:
-  - path: two-replicas.yaml
+  - path: defaults.yaml

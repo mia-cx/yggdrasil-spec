@@ -21,7 +21,7 @@ spec:
       prune: true
       selfHeal: true
 ---
-## K3s base — NFS PVs, longhorn-single StorageClass
+## K3s base — NFS PVs, Longhorn StorageClasses
 ## Excludes kube-vip (static pod, copied to node manually)
 apiVersion: argoproj.io/v1alpha1
 kind: Application
