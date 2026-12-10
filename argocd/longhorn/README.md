@@ -1,11 +1,28 @@
 # Longhorn
 
-ArgoCD installs Longhorn from the upstream `deploy/longhorn.yaml` at the tag in `kustomization.yaml`, with one change: new volumes get 2 replicas, because two nodes can never hold the stock 3. `two-replicas.yaml` sets both places Longhorn reads a replica count from:
+ArgoCD installs Longhorn from the upstream `deploy/longhorn.yaml` at the tag in `kustomization.yaml`, with our defaults in `defaults.yaml`. New volumes get 2 replicas, because two nodes can never hold the stock 3. `defaults.yaml` sets both places Longhorn reads a replica count from:
 
 - `longhorn-storageclass`, which Longhorn rebuilds the `longhorn` StorageClass from.
 - `default-replica-count` in `longhorn-default-setting`, for volumes created without a StorageClass count (`longhorn-static`, the Longhorn UI).
 
 Existing volumes keep their count. Change one with `kubectl patch volumes.longhorn.io -n longhorn-system <pvc-id> --type merge -p '{"spec":{"numberOfReplicas":2}}'`.
+
+## Disks
+
+Each node's root filesystem holds its default disk at `/var/lib/longhorn/`, untagged. hydra-olympus-1 also has a disk tagged `nvme` at `/var/lib/longhorn-nvme`: a qcow2 image (`scsi2`, 100G) on Athena's `nvme` storage, the 2 TB NVMe. `defaults.yaml` sets `allow-empty-disk-selector-volume` to `false`, so only volumes that ask for the tag land there: the `longhorn-nvme` StorageClass in `argocd/k3s`.
+
+The disk list is live node config, not in Git. To grow the disk, run `qm resize 1003 scsi2 +<size>G` on Athena, then `sudo resize2fs /dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi2` on the node; Longhorn picks up the new size. To recreate it on a fresh node:
+
+```sh
+# on the node, after attaching the disk
+sudo mkfs.ext4 -L longhorn-nvme /dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi2
+sudo mkdir -p /var/lib/longhorn-nvme
+echo 'LABEL=longhorn-nvme /var/lib/longhorn-nvme ext4 defaults,nofail 0 2' | sudo tee -a /etc/fstab
+sudo mount /var/lib/longhorn-nvme
+# anywhere with kubectl
+kubectl -n longhorn-system patch nodes.longhorn.io hydra-olympus-1 --type merge \
+  -p '{"spec":{"disks":{"nvme":{"path":"/var/lib/longhorn-nvme","allowScheduling":true,"storageReserved":0,"tags":["nvme"],"diskType":"filesystem"}}}}'
+```
 
 ## Backups
 

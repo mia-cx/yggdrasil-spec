@@ -2,6 +2,7 @@
 ## Longhorn rebuilds the `longhorn` StorageClass from longhorn-storageclass and
 ## loads longhorn-default-setting into its settings (default-replica-count covers
 ## volumes created without a StorageClass count, such as through longhorn-static).
+## Tagged disks only take volumes that ask for their tag, such as longhorn-nvme's.
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -40,3 +41,4 @@ data:
     priority-class: "longhorn-critical"
     disable-revision-counter: "{\"v1\":\"true\"}"
     default-replica-count: 2
+    allow-empty-disk-selector-volume: "false"
