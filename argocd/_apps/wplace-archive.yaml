@@ -1,0 +1,37 @@
+## wplace-archive — whole-canvas Wplace tile archive in shards; see argocd/wplace-archive/README.md.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: wplace-archive
+  namespace: argocd
+spec:
+  project: default
+  sources:
+    - repoURL: https://github.com/mia-cx/Caelestis.git
+      targetRevision: 12d50f40be77892f35618dc152fa8b4641a59879
+      path: tools/wplace-archive/chart
+      helm:
+        releaseName: wplace-archive
+        valueFiles:
+          - $values/argocd/wplace-archive/values.yaml
+    - repoURL: git@github.com:mia-cx/yggdrasil-spec.git
+      targetRevision: main
+      ref: values
+    - repoURL: git@github.com:mia-cx/yggdrasil-spec.git
+      targetRevision: main
+      path: argocd/wplace-archive
+      directory:
+        exclude: '{values.yaml,README.md}'
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: wplace-archive
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+    # The chart's NetworkAttachmentDefinition needs Multus's CRD; retry until multus has synced.
+    retry:
+      limit: 10
+      backoff: { duration: 30s, factor: 2, maxDuration: 10m }
