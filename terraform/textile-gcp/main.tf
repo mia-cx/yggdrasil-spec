@@ -140,7 +140,7 @@ resource "google_container_cluster" "textile" {
     channel = "REGULAR"
   }
 
-  # People and ArgoCD reach the control plane only on its DNS endpoint, where
+  # People and deploys reach the control plane only on its DNS endpoint, where
   # every request carries a Google identity that IAM checks before RBAC does.
   # An IP allowlist would need fixed source addresses, which neither the owner's
   # devices nor olympus have, and anyone at an allowed address could try
@@ -151,6 +151,13 @@ resource "google_container_cluster" "textile" {
   private_cluster_config {
     enable_private_nodes    = true
     enable_private_endpoint = true
+  }
+
+  # GKE requires authorized networks with a private endpoint. Listing none
+  # leaves the internal endpoint to the cluster's own node and pod ranges,
+  # which are always allowed; the DNS endpoint ignores this list.
+  master_authorized_networks_config {
+    gcp_public_cidrs_access_enabled = false
   }
 
   control_plane_endpoints_config {
