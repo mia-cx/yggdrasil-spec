@@ -49,7 +49,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: storage
-          image: ghcr.io/mia-cx/textile/storage@sha256:3a7cc812475d427342db5d8a70694c0c6af742748e1ddf78882c15eca46c91c3
+          image: ghcr.io/mia-cx/textile/storage@sha256:36732ede22a0852105cc070bcd4fdab41409bd693a1d666371aeb5028c9bf4b5
           imagePullPolicy: IfNotPresent
           securityContext:
             allowPrivilegeEscalation: false
