@@ -1,4 +1,4 @@
-## wplace-archive — whole-canvas Wplace tile archive in two shards; see argocd/wplace-archive/README.md.
+## wplace-archive — whole-canvas Wplace tile archive in shards; see argocd/wplace-archive/README.md.
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
@@ -6,12 +6,22 @@ metadata:
   namespace: argocd
 spec:
   project: default
-  source:
-    repoURL: git@github.com:mia-cx/yggdrasil-spec.git
-    targetRevision: main
-    path: argocd/wplace-archive
-    directory:
-      exclude: "README.md"
+  sources:
+    - repoURL: https://github.com/mia-cx/Caelestis.git
+      targetRevision: fd1ed9b6f87140543befec91335fbb5b2043b9c0
+      path: tools/wplace-archive/chart
+      helm:
+        releaseName: wplace-archive
+        valueFiles:
+          - $values/argocd/wplace-archive/values.yaml
+    - repoURL: git@github.com:mia-cx/yggdrasil-spec.git
+      targetRevision: main
+      ref: values
+    - repoURL: git@github.com:mia-cx/yggdrasil-spec.git
+      targetRevision: main
+      path: argocd/wplace-archive
+      directory:
+        exclude: '{values.yaml,README.md}'
   destination:
     server: https://kubernetes.default.svc
     namespace: wplace-archive

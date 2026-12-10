@@ -1,0 +1,16 @@
+## Values for the wplace-archive chart (mia-cx/Caelestis tools/wplace-archive/chart, at the
+## revision pinned in argocd/_apps/wplace-archive.yaml).
+image:
+  digest: sha256:7aaa2e388d6f988eea92975ac451bdf8eee106e56a5ba80d4033b2571a41f4d4
+
+shards: 2
+
+publish:
+  endpoint: https://492214885e7a580ccc1d141dfdb4dc5f.r2.cloudflarestorage.com
+
+shard:
+  storage:
+    storageClass: longhorn-nvme
+
+merge:
+  existingClaim: wplace-archive

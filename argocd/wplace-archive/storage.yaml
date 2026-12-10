@@ -1,6 +1,5 @@
-## Long-term storage on the HDD pool (NFS): each shard's packed captures under captures/, and
-## wpa-merge's state under merge/. Both are few, large files, which suit NFS; the shards'
-## many small files live on their Longhorn volumes instead (see shards.yaml).
+## wpa-merge's state on the HDD pool (NFS): its own timelapse directory, which only grows.
+## The shards' many small files live on their Longhorn volumes instead (see values.yaml).
 apiVersion: v1
 kind: PersistentVolume
 metadata:

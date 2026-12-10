@@ -1,8 +1,10 @@
 # wplace-archive
 
 Archives every Wplace tile in two shards and publishes the timelapse to the R2 bucket
-`wplace-timelapse`. The archiver lives in [mia-cx/Caelestis](https://github.com/mia-cx/Caelestis/tree/feat/wplace-timelapse/tools/wplace-archive)
-under `tools/wplace-archive`; its image is `ghcr.io/mia-cx/wplace-archive`, pinned here by digest.
+`wplace-timelapse`. The archiver and its Helm chart live in [mia-cx/Caelestis](https://github.com/mia-cx/Caelestis/tree/feat/wplace-timelapse/tools/wplace-archive)
+under `tools/wplace-archive`. `argocd/_apps/wplace-archive.yaml` pins the chart's commit, and
+`values.yaml` here pins the image `ghcr.io/mia-cx/wplace-archive` by digest and sets the shard
+count, storage and R2 endpoint. `storage.yaml` holds the merge's NFS volume.
 
 ## Egress: a routed /64 per pod
 
@@ -10,7 +12,7 @@ Wplace limits tile requests per source address, so each shard sends from 350 add
 20 req/s each: together the two shards ask the whole canvas in about five minutes. Every
 shard pod gets a whole /64 out of the home /56, routed to it by OPNsense:
 
-- `network.yaml` gives each pod a second interface, `net1`: a macvlan on the node's `ens18` with
+- The chart's NetworkAttachmentDefinition gives each pod a second interface, `net1`: a macvlan on the node's `ens18` with
   a fixed MAC. The pod's link-local address follows from that MAC, so OPNsense can route to it
   whichever node the pod runs on.
 - The pod's `egress` sidecar (`wpa-pod-egress`) reads the LAN /64 from the router's adverts, cuts
@@ -32,34 +34,36 @@ off-box copy, with restore steps, is `~/.config/yggdrasil/opnsense/routed64.inc`
 Proxmox's MAC filter would drop the pods' MACs, but it applies only while the datacenter
 firewall is on; it is off. Set `macfilter: 0` on the node VMs before turning it on.
 
-## Adding a shard
+## Scheduling and adding shards
 
-`[shard] count` in `config.yaml` is a power of two, so the next step is four shards. Copy a
-StatefulSet in `shards.yaml` with the next index, `SUBNET_ID` and MAC. OPNsense already routes
-IDs `10` to `1f`, and each StatefulSet claims its own hot volume.
+Shards spread evenly over the nodes: no node runs more than one shard more than any other.
+Each shard's encoder runs on 4 threads (`shard.encodeThreads`).
 
-## Storage and the publish cycle
+`shards` in `values.yaml` is a power of two up to 16, so the next step is four. The chart gives
+shard k its index, `SUBNET_ID` `1k` and MAC `02:00:00:00:00:1k`. OPNsense already routes IDs
+`10` to `1f`, and each shard claims its own hot volume.
 
-- **Hot, per shard:** a 25 Gi `longhorn-nvme` volume at `/data`: the store (captures as
-  lossless WebP, the journal, learned state) and the timelapse working directory. These are
+## Start, storage and the publish cycle
+
+- **Start:** a fresh shard first sends `HEAD` for every tile it owns, to learn which are painted
+  and when each last changed, without downloading any. Then it downloads only the painted
+  tiles, most recently changed first, so the first keyframe is as close to one moment as it
+  can be. The timelapse starts there.
+- **Hot, per shard:** a 25 Gi `longhorn-nvme` volume at `/data`: recent captures as Wplace
+  serves them, the journal, learned state, and each timelapse page's last segment. These are
   many small files, which the HDD NAS writes about ten times slower than a local disk. The
   volumes live on olympus-1's NVMe disk; a shard on olympus-2 reaches its volume over the
   network.
-- **Every 6 hours** each shard encodes what it captured, uploads the changed timelapse files to
-  R2, packs that window's captures into one `.tar` under `/archive/captures/<shard>/`, and
-  deletes the packed captures and uploaded segments from its hot volume. The hot volume holds
-  about six hours of captures plus each page's open segment.
-- **Long-term:** `/archive` is `/mnt/downloads/wplace` on the HDD pool (NFS): the capture packs,
-  and `merge/` for wpa-merge's state. The timelapse itself lives in R2, and the packs can
-  rebuild it.
-
-A fresh shard's first pass converts about a million tiles to WebP, so it runs CPU-bound for
-about an hour before settling.
+- **Every 5 minutes** each shard encodes its new captures into the timelapse and deletes them.
+  Level 0 of the timelapse is a lossless record of every change, so the captures aren't kept.
+- **Every 6 hours** it uploads the changed timelapse files to R2 and deletes the uploaded
+  segments, except each page's last, which the next encode continues.
 
 ## Merge
 
 The `merge` CronJob builds levels 7–11 and the root manifest and trends from the shards'
-uploads every six hours, bottom-up one subtree at a time, so it needs little memory.
+uploads every six hours, bottom-up one subtree at a time, so it needs little memory. Its own
+timelapse directory lives on `/mnt/downloads/wplace` on the HDD pool (NFS, `storage.yaml`).
 
 ## Provisioning
 
@@ -70,7 +74,7 @@ uploads every six hours, bottom-up one subtree at a time, so it needs little mem
      --from-literal=R2_ACCESS_KEY_ID=… --from-literal=R2_SECRET_ACCESS_KEY=…
    ```
 
-2. Create `/mnt/downloads/wplace` with mode `0777` on the HDD pool before the first start.
+2. Create `/mnt/downloads/wplace` with mode `0777` on the HDD pool before the first merge.
 3. On an OPNsense reinstall, restore the `routed64` hook file: config backups carry the rule,
    but not the hook.
 
