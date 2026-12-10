@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Arr queue resolver
 // @namespace    https://github.com/mia-cx/yggdrasil-spec
-// @version      1.0.0
+// @version      1.0.1
 // @description  Resolve every Sonarr/Radarr download stuck at "import pending" in one pass: import the upgrades, remove the rest.
 // @match        https://sonarr.yggdrasil.mia.cx/*
 // @match        https://radarr.yggdrasil.mia.cx/*
@@ -12,9 +12,10 @@
 // ==/UserScript==
 
 (() => {
-  const config = window.Sonarr ?? window.Radarr;
-  if (!config) return;
+  if (!window.Sonarr && !window.Radarr) return;
   const isSonarr = Boolean(window.Sonarr);
+  /** The page sets only `urlBase` up front; the API key arrives later from /initialize.json, so read it per request. */
+  const config = () => window.Sonarr ?? window.Radarr;
 
   // ---- Rules: tune here -----------------------------------------------------
 
@@ -50,9 +51,10 @@
   const STUCK_STATES = new Set(['importPending', 'importBlocked']);
 
   async function api(path, init = {}) {
-    const res = await fetch(`${config.urlBase}/api/v3/${path}`, {
+    const { urlBase, apiKey } = config();
+    const res = await fetch(`${urlBase}/api/v3/${path}`, {
       ...init,
-      headers: { 'X-Api-Key': config.apiKey, 'Content-Type': 'application/json' },
+      headers: { 'X-Api-Key': apiKey, 'Content-Type': 'application/json' },
     });
     const body = await res.text();
     if (!res.ok) throw new Error(`${init.method ?? 'GET'} ${path}: ${res.status} ${body}`);
