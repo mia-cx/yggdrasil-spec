@@ -31,3 +31,7 @@ spec:
       selfHeal: true
     syncOptions:
       - CreateNamespace=true
+    # The chart's NetworkAttachmentDefinition needs Multus's CRD; retry until multus has synced.
+    retry:
+      limit: 10
+      backoff: { duration: 30s, factor: 2, maxDuration: 10m }
