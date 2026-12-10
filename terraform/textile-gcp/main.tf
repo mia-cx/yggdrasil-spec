@@ -52,6 +52,7 @@ resource "google_project_service" "apis" {
     "iam.googleapis.com",
     "iamcredentials.googleapis.com", # Workload Identity token exchange.
     "secretmanager.googleapis.com",
+    "sts.googleapis.com", # GitHub's tokens exchanged for Google's (deploys.tf).
   ])
 
   service = each.value

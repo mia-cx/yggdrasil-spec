@@ -11,6 +11,9 @@ The Google Cloud half of Textile: bot hosts on GKE Autopilot, in project `textil
 | The same three, prefixed `textile-staging-`                                              | Staging's, likewise.                                                                                                                       |
 | Service account `textile-bot-host`                                                       | Production's bot-host pods act as it through Kubernetes service account `textile/textile-bot-host`. It reads production's secrets only.    |
 | Service account `textile-staging-bot-host`                                               | Staging's, through `textile-staging/textile-bot-host`. It reads staging's secrets only.                                                    |
+| Namespaces `textile` and `textile-staging`                                               | Production's and staging's.                                                                                                                |
+| Workload Identity pool `github`, provider `textile`                                      | Trades GitHub Actions' OIDC tokens for Google ones, for runs in `mia-cx/textile` only (by repository ID).                                   |
+| Service accounts `textile-deployer`, `textile-staging-deployer`                          | What deploys act as. Each can be used only by its environment's workflow on `main`, and edits only its own namespace (`edit` role).        |
 
 OpenTofu refuses to destroy the cluster.
 
@@ -36,29 +39,29 @@ Run these from a machine where `gcloud` is signed in as a project owner. Each st
    gcloud auth application-default set-quota-project textile-515510
    ```
 
-3. Initialize, then read the plan:
+3. Initialize:
 
    ```sh
    cd terraform/textile-gcp
    tofu init
-   tofu plan -out=textile.tfplan
    ```
 
-   Expect 27 to add, 0 to change, 0 to destroy.
-
-4. Apply it:
+4. Apply it in two passes. The Kubernetes provider reaches the cluster through its DNS endpoint, which doesn't exist until the cluster does, so create the cluster first:
 
    ```sh
+   tofu apply -target=google_container_cluster.textile
+   tofu plan -out=textile.tfplan
    tofu apply textile.tfplan
    ```
 
-   The cluster takes 10 to 15 minutes. If the apply fails right after the APIs turn on, wait a minute and run `tofu apply` again: newly enabled APIs take a moment to answer.
+   Expect 40 resources in all. The cluster takes 10 to 15 minutes. If the apply fails right after the APIs turn on, wait a minute and run it again: newly enabled APIs take a moment to answer.
 
 5. Put each secret's value. Generate each key once and keep that exact value: the vault key's saved copies are the only way to read the stored bot tokens, so they must match what Secret Manager holds.
 
    ```sh
-   # TOKEN_VAULT_KEY: a new key, not staging's. Save the printed value in iCloud
-   # Keychain as "Textile production TOKEN_VAULT_KEY" and offline, then upload it.
+   # TOKEN_VAULT_KEY: a new key, not staging's. Save the printed value in your
+   # password manager as "Textile production TOKEN_VAULT_KEY" and offline, then
+   # upload it.
    key=$(openssl rand -base64 32 | tr -d '\n'); printf '%s\n' "$key"
    printf %s "$key" | gcloud secrets versions add textile-token-vault-key \
      --project=textile-515510 --data-file=-
@@ -105,11 +108,14 @@ At launch size: two production bot-host pods of 0.25 vCPU and 512 MiB each, all 
 
 The pod rates are the monthly `us-east1` prices for the default general-purpose compute platform. The free-tier credit covers one Autopilot or zonal cluster per billing account, so a second cluster on the same account pays the full $73.00. A database can join this cluster later, once revenue pays for one.
 
+## Deploying from GitHub Actions
+
+No key exists. A job in `mia-cx/textile` asks for `id-token: write`, then signs in with [`google-github-actions/auth`](https://github.com/google-github-actions/auth), passing `workload_identity_provider` and `service_account` from `tofu output github_workload_identity_provider` and `tofu output deployers`. Staging's deployer works only for `.github/workflows/ci.yml` on `main`, and production's only for `.github/workflows/deploy.yml` on `main`. The job then fetches credentials with `gcloud container clusters get-credentials textile --project=textile-515510 --location=us-east1 --dns-endpoint` (the `gke-gcloud-auth-plugin` component is needed) and applies its environment's manifests.
+
 ## Next steps
 
 These are separate changes:
 
-1. Kubernetes manifests for each environment's bot hosts: StatefulSet, headless Service, NetworkPolicy, and service account `textile-bot-host` annotated with `iam.gke.io/gcp-service-account`, using the email `tofu output bot_host_google_service_accounts` gives for that environment.
-2. Deploys: GitHub Actions applying the manifests through Workload Identity Federation, so no key exists, or an ArgoCD running in this cluster.
-3. Cloudflare Tunnel from the cluster to the dispatch Worker, with `cloudflared` as a Deployment.
-4. Secret sync from Secret Manager into the cluster, for example with GKE's Secret Manager add-on or External Secrets.
+1. Kubernetes manifests for each environment's bot hosts, in `mia-cx/textile`: StatefulSet, headless Service, NetworkPolicy, and service account `textile-bot-host` annotated with `iam.gke.io/gcp-service-account`, using the email `tofu output bot_host_google_service_accounts` gives for that environment. Plus the deploy jobs above.
+2. Cloudflare Tunnel from the cluster to the dispatch Worker, with `cloudflared` as a Deployment.
+3. Secret sync from Secret Manager into the cluster, for example with GKE's Secret Manager add-on or External Secrets.

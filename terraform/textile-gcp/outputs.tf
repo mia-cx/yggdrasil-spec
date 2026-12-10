@@ -32,3 +32,13 @@ output "secret_ids" {
     }
   }
 }
+
+output "github_workload_identity_provider" {
+  description = "The workload_identity_provider google-github-actions/auth takes"
+  value       = google_iam_workload_identity_pool_provider.textile.name
+}
+
+output "deployers" {
+  description = "Per environment, the service_account its deploy job signs in as"
+  value       = { for env, account in google_service_account.deployer : env => account.email }
+}
