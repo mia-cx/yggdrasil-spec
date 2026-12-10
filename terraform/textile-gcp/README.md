@@ -54,19 +54,25 @@ Run these from a machine where `gcloud` is signed in as a project owner. Each st
 
    The cluster takes 10 to 15 minutes. If the apply fails right after the APIs turn on, wait a minute and run `tofu apply` again: newly enabled APIs take a moment to answer.
 
-5. Put each secret's value. Keep the vault key's copies safe first, because they are the only way to read the stored bot tokens:
+5. Put each secret's value. Generate each key once and keep that exact value: the vault key's saved copies are the only way to read the stored bot tokens, so they must match what Secret Manager holds.
 
    ```sh
-   # TOKEN_VAULT_KEY: a new key, not staging's. Save it in iCloud Keychain as
-   # "Textile production TOKEN_VAULT_KEY" and offline before you add it.
-   openssl rand -base64 32 | tr -d '\n' | gcloud secrets versions add textile-token-vault-key --data-file=-
+   # TOKEN_VAULT_KEY: a new key, not staging's. Save the printed value in iCloud
+   # Keychain as "Textile production TOKEN_VAULT_KEY" and offline, then upload it.
+   key=$(openssl rand -base64 32 | tr -d '\n'); printf '%s\n' "$key"
+   printf %s "$key" | gcloud secrets versions add textile-token-vault-key \
+     --project=textile-515510 --data-file=-
 
-   # BOT_HOST_SECRET: central's dispatch Worker needs the same value, so keep it
-   # until the Cloudflare change asks for it.
-   openssl rand -base64 32 | tr -d '\n' | gcloud secrets versions add textile-bot-host-secret --data-file=-
+   # BOT_HOST_SECRET: central's dispatch Worker needs the same value, so save the
+   # printed value until the Cloudflare change asks for it.
+   key=$(openssl rand -base64 32 | tr -d '\n'); printf '%s\n' "$key"
+   printf %s "$key" | gcloud secrets versions add textile-bot-host-secret \
+     --project=textile-515510 --data-file=-
+   unset key
 
    # DISCORD_OAUTH_ALLOWED_USER_IDS: comma-separated Discord user IDs.
-   printf %s '<id>,<id>' | gcloud secrets versions add textile-allowed-user-ids --data-file=-
+   printf %s '<id>,<id>' | gcloud secrets versions add textile-allowed-user-ids \
+     --project=textile-515510 --data-file=-
    ```
 
    Staging's three take the same commands with the `textile-staging-` prefix. Its vault key is another new one, saved as "Textile staging TOKEN_VAULT_KEY", and its allowlist names only the owner.
@@ -74,7 +80,8 @@ Run these from a machine where `gcloud` is signed in as a project owner. Each st
 6. Check that you can reach the cluster:
 
    ```sh
-   gcloud container clusters get-credentials textile --location=us-east1 --dns-endpoint
+   gcloud container clusters get-credentials textile --project=textile-515510 \
+     --location=us-east1 --dns-endpoint
    kubectl get namespaces
    ```
 
