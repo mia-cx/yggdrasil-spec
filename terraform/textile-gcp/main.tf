@@ -22,8 +22,9 @@ locals {
   # The Kubernetes service account bot-host pods run as, in each namespace.
   bot_host_service_account = "textile-bot-host"
 
-  # Secrets bot hosts read, by name after the environment's prefix, and the
-  # env var each feeds.
+  # Secrets an environment's pods read, by name after the environment's prefix,
+  # and the env var each feeds. Bot hosts, central and cloudflared run as the
+  # same service account until central moves to Cloudflare.
   bot_host_secrets = {
     "token-vault-key"  = "TOKEN_VAULT_KEY"
     "bot-host-secret"  = "BOT_HOST_SECRET"
@@ -35,6 +36,13 @@ locals {
     "storage-access-client-secret" = "STORAGE_ACCESS_CLIENT_SECRET"
     # The Cloudflare Tunnel token cloudflared runs with, beside the bot hosts.
     "tunnel-token" = "TUNNEL_TOKEN"
+    # Central: Discord sign-in, sealed logins, and the waitlist in the
+    # community server.
+    "oauth-client-secret"        = "DISCORD_OAUTH_CLIENT_SECRET"
+    "oauth-encryption-key"       = "OAUTH_ENCRYPTION_KEY"
+    "community-bot-token"        = "DISCORD_COMMUNITY_BOT_TOKEN"
+    "community-guild-id"         = "DISCORD_COMMUNITY_GUILD_ID"
+    "community-waitlist-role-id" = "DISCORD_COMMUNITY_WAITLIST_ROLE_ID"
   }
 
   # Every environment's secrets, keyed by Secret Manager ID.
