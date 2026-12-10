@@ -41,7 +41,7 @@ spec:
       containers:
         - name: web
           # textile main fe004e0.
-          image: ghcr.io/mia-cx/textile/web@sha256:5276ea936280acaffc1160b71ae29a03f89856efda63b3406220e8613fc95881
+          image: ghcr.io/mia-cx/textile/web@sha256:6496396c862495e03241bdbb4475b2786a1e2e7048ca4bae4267a1acc912f3c6
           imagePullPolicy: IfNotPresent
           securityContext:
             allowPrivilegeEscalation: false

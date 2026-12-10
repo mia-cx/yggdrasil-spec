@@ -36,7 +36,7 @@ spec:
       containers:
         - name: server
           # textile main fe004e0.
-          image: ghcr.io/mia-cx/textile/server@sha256:dd8429393b4f4c87669cac135acf18ee302c499bebda8c3ab13dbc107f792bc0
+          image: ghcr.io/mia-cx/textile/server@sha256:5096e01237fc4d17bc7ded94668653c1972df2a61eba4a3787aa9d1ed8569aa3
           imagePullPolicy: IfNotPresent
           securityContext:
             allowPrivilegeEscalation: false
