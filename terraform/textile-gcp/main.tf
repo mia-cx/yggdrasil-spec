@@ -49,6 +49,8 @@ locals {
     # to each bot host's Tunnel hostname.
     "central-access-client-id"     = "BOT_HOST_ACCESS_CLIENT_ID"
     "central-access-client-secret" = "BOT_HOST_ACCESS_CLIENT_SECRET"
+    # The dispatch Worker on Cloudflare, which bot hosts post workflow runs to.
+    "dispatch-secret" = "DISPATCH_SECRET"
   }
 
   # Every environment's secrets, keyed by Secret Manager ID.
