@@ -229,6 +229,7 @@ required_keys() {
     textile-vault) echo TOKEN_VAULT_KEY ;;
     textile-rustfs) echo RUSTFS_ACCESS_KEY RUSTFS_SECRET_KEY ;;
     textile-web) echo SESSION_KEY ;;
+    textile-storage) echo STORAGE_SECRET ;;
   esac
 }
 
@@ -280,7 +281,7 @@ clear_clipboard() {
   esac
 }
 
-TOTAL_STAGES=8
+TOTAL_STAGES=9
 
 banner "Textile staging secrets"
 
@@ -430,8 +431,19 @@ fi
 pause
 
 # ── 8 ─────────────────────────────────────────────────────────────────────
+stage "Storage secret (textile-storage)"
+say "Bot hosts prove themselves to the storage Worker with this shared secret."
+if ! keep_existing textile-storage; then
+  # shellcheck disable=SC2034 # put_secret reads it by name
+  STORAGE_SECRET=$(openssl rand -base64 48)
+  put_secret textile-storage STORAGE_SECRET STORAGE_SECRET
+  unset STORAGE_SECRET
+fi
+pause
+
+# ── 9 ─────────────────────────────────────────────────────────────────────
 stage "Check"
-for name in textile-oauth textile-crypto textile-bot-hosts textile-vault textile-rustfs textile-web; do
+for name in textile-oauth textile-crypto textile-bot-hosts textile-vault textile-rustfs textile-web textile-storage; do
   if ! has_secret "$name"; then
     printf '  %s✗%s %s missing\n' "$RED" "$RESET" "$name"
     SKIPPED+=("Secret $name: run this wizard again")

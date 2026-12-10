@@ -35,8 +35,8 @@ spec:
                     app: textile-central
       containers:
         - name: server
-          # textile 22f0435: the textile branch at 8930fd8 plus its image workflow (mia-cx/textile ops/staging-image).
-          image: ghcr.io/mia-cx/textile/server@sha256:bb3e1bf1b83825e5c71916a80077beef34ff94c3b5cd2f0a1bb5089364ac597d
+          # textile main fe004e0.
+          image: ghcr.io/mia-cx/textile/server@sha256:dd8429393b4f4c87669cac135acf18ee302c499bebda8c3ab13dbc107f792bc0
           imagePullPolicy: IfNotPresent
           securityContext:
             allowPrivilegeEscalation: false
