@@ -11,6 +11,7 @@ publish:
 shard:
   storage:
     storageClass: longhorn-nvme
+    size: 60Gi
 
 merge:
   existingClaim: wplace-archive

@@ -9,7 +9,7 @@ Existing volumes keep their count. Change one with `kubectl patch volumes.longho
 
 ## Disks
 
-Each node's root filesystem holds its default disk at `/var/lib/longhorn/`, untagged. hydra-olympus-1 also has a disk tagged `nvme` at `/var/lib/longhorn-nvme`: a qcow2 image (`scsi2`, 100G) on Athena's `nvme` storage, the 2 TB NVMe. `defaults.yaml` sets `allow-empty-disk-selector-volume` to `false`, so only volumes that ask for the tag land there: the `longhorn-nvme` StorageClass in `argocd/k3s`.
+Each node's root filesystem holds its default disk at `/var/lib/longhorn/`, untagged. hydra-olympus-1 also has a disk tagged `nvme` at `/var/lib/longhorn-nvme`: a qcow2 image (`scsi2`, 200G) on Athena's `nvme` storage, the 2 TB NVMe. `defaults.yaml` sets `allow-empty-disk-selector-volume` to `false`, so only volumes that ask for the tag land there: the `longhorn-nvme` StorageClass in `argocd/k3s`.
 
 The disk list is live node config, not in Git. To grow the disk, run `qm resize 1003 scsi2 +<size>G` on Athena, then `sudo resize2fs /dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi2` on the node; Longhorn picks up the new size. To recreate it on a fresh node:
 
