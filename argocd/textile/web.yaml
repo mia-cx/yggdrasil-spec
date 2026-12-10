@@ -40,8 +40,8 @@ spec:
                   app: textile-web
       containers:
         - name: web
-          # textile 1c99b54: mia-cx/textile#72 (textile-web-staging), built by a dispatched CI run.
-          image: ghcr.io/mia-cx/textile/web@sha256:ab09aa1ef443e912386f0b477857b9959fd8bbf7e30813280eaeeef3c0df988d
+          # textile main fe004e0.
+          image: ghcr.io/mia-cx/textile/web@sha256:5276ea936280acaffc1160b71ae29a03f89856efda63b3406220e8613fc95881
           imagePullPolicy: IfNotPresent
           securityContext:
             allowPrivilegeEscalation: false

@@ -1,0 +1,145 @@
+# The storage Worker: the code production runs on Cloudflare (packages/storage
+# in mia-cx/textile), here in wrangler's local runtime. Bot hosts keep their
+# leases, Gateway sessions, sealed tokens, workflows, KV, runs and voice
+# opt-outs in it. Its D1 and Durable Object live on a two-replica Longhorn
+# volume. One instance: the Durable Object must have a single writer.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: textile-storage-data
+  namespace: textile
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: longhorn
+  resources:
+    requests:
+      storage: 5Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: textile-storage
+  namespace: textile
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  replicas: 1
+  # The volume attaches to one pod at a time, and two Workers would split the
+  # Durable Object.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: textile-storage
+  template:
+    metadata:
+      labels:
+        app: textile-storage
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        # The image's `node` user, which owns the code wrangler runs.
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: storage
+          # textile main fe004e0.
+          image: ghcr.io/mia-cx/textile/storage@sha256:68bc939669c944e238908f085eb81761d19e15dd0bfcf5f5106c855201554738
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          ports:
+            - name: http
+              containerPort: 8789
+          env:
+            - name: STORAGE_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: textile-storage
+                  key: STORAGE_SECRET
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            # wrangler's scratch space: its bundle, Miniflare's cache, and
+            # workerd's temporary files.
+            - name: scratch
+              mountPath: /src/packages/storage/.wrangler
+              subPath: wrangler
+            - name: scratch
+              mountPath: /src/packages/storage/node_modules/.mf
+              subPath: mf
+            - name: scratch
+              mountPath: /home/node
+              subPath: home
+            - name: scratch
+              mountPath: /tmp
+              subPath: tmp
+          # Every HTTP path needs the secret, so the probes check the port.
+          startupProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 2
+            failureThreshold: 90
+          readinessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 5
+          livenessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 15
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              memory: 1Gi
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: textile-storage-data
+        - name: scratch
+          emptyDir:
+            sizeLimit: 1Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: textile-storage
+  namespace: textile
+spec:
+  selector:
+    app: textile-storage
+  ports:
+    - name: http
+      port: 8789
+      targetPort: http
+---
+# Only bot hosts reach the store.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: textile-storage
+  namespace: textile
+spec:
+  podSelector:
+    matchLabels:
+      app: textile-storage
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: textile-bot-host
+      ports:
+        - protocol: TCP
+          port: 8789

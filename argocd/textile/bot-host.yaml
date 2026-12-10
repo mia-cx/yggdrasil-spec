@@ -2,9 +2,9 @@
 # it, holding their decrypted tokens, rate limiters, Gateway shards, voice and
 # workflows. Scripts and workflows run in workerd processes inside this pod.
 # One host per node; a stopped host's shards resume on the other within
-# seconds. Each host applies pending migrations at startup, in a transaction,
-# so a host that loses that race on a fresh database restarts and finds them
-# applied. BOT_HOSTS must match central's; change both together.
+# seconds. Their state lives in the storage Worker (storage.yaml). Without
+# STORAGE_URL a host serves as a plain relay and hosts no bots. BOT_HOSTS must
+# match central's; change both together.
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
@@ -39,8 +39,8 @@ spec:
                   app: textile-bot-host
       containers:
         - name: server
-          # textile 22f0435: the textile branch at 8930fd8 plus its image workflow (mia-cx/textile ops/staging-image).
-          image: ghcr.io/mia-cx/textile/server@sha256:bb3e1bf1b83825e5c71916a80077beef34ff94c3b5cd2f0a1bb5089364ac597d
+          # textile main fe004e0.
+          image: ghcr.io/mia-cx/textile/server@sha256:dd8429393b4f4c87669cac135acf18ee302c499bebda8c3ab13dbc107f792bc0
           imagePullPolicy: IfNotPresent
           securityContext:
             allowPrivilegeEscalation: false
@@ -72,11 +72,13 @@ spec:
                 secretKeyRef:
                   name: textile-bot-hosts
                   key: BOT_HOST_SECRET
-            - name: DATABASE_URL
+            - name: STORAGE_URL
+              value: http://textile-storage.textile.svc.cluster.local:8789
+            - name: STORAGE_SECRET
               valueFrom:
                 secretKeyRef:
-                  name: textile-db-app
-                  key: uri
+                  name: textile-storage
+                  key: STORAGE_SECRET
             - name: TOKEN_VAULT_KEY
               valueFrom:
                 secretKeyRef:
