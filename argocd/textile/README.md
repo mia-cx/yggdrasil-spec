@@ -1,4 +1,8 @@
-# Textile staging
+# Textile staging (retired)
+
+**Retired.** Textile staging now runs on GKE (namespace `textile-staging`, `terraform/textile-gcp/`) and Cloudflare, deployed by mia-cx/textile's CI and documented in its `ops/production.md`. `staging.textile.cx` reaches it through Cloudflare Access.
+
+This app stays only to keep olympus's data: every workload runs at zero replicas, the database hibernates with its volumes kept, its weekly backup is suspended, and the private route is gone. Deleting the app, its volumes, or the `textile-backups` bucket is the owner's call. The rest of this README describes the setup as it ran.
 
 Textile staging on olympus, mesh-only at `https://staging.textile.cx`. It is separate from the live relay in `argocd/discord-mcp/`, which this app never touches.
 

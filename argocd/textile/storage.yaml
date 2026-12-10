@@ -25,7 +25,7 @@ metadata:
   annotations:
     argocd.argoproj.io/sync-wave: "-1"
 spec:
-  replicas: 1
+  replicas: 0 # Retired: staging runs on GKE and Cloudflare.
   # The volume attaches to one pod at a time, and two Workers would split the
   # Durable Object.
   strategy:

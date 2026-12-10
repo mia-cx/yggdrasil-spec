@@ -8,7 +8,7 @@ metadata:
   name: textile-central
   namespace: textile
 spec:
-  replicas: 2
+  replicas: 0 # Retired: staging runs on GKE and Cloudflare.
   selector:
     matchLabels:
       app: textile-central

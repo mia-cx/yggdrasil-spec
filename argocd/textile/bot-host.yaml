@@ -12,7 +12,7 @@ metadata:
   namespace: textile
 spec:
   serviceName: textile-bot-host
-  replicas: 2
+  replicas: 0 # Retired: staging runs on GKE and Cloudflare.
   # A host waiting for its node never holds back the other.
   podManagementPolicy: Parallel
   selector:
