@@ -8,9 +8,11 @@ count, storage and R2 endpoint. `storage.yaml` holds the merge's NFS volume.
 
 ## Egress: a routed /64 per pod
 
-Wplace limits tile requests per source address, so each shard sends from 350 addresses at
-20 req/s each: together the two shards ask the whole canvas in about five minutes. Every
-shard pod gets a whole /64 out of the home /56, routed to it by OPNsense:
+Wplace limits tile requests per source address, so each shard can send from 512 addresses at
+20 req/s each, 10240 req/s. Only the first snapshot uses all of it. After that, each tile is
+polled once the chance it has changed since its last poll reaches `archive.changeChance`
+(0.2). The status line's `req/change` shows what that costs; lower the value when it stays
+above 3. Every shard pod gets a whole /64 out of the home /56, routed to it by OPNsense:
 
 - The chart's NetworkAttachmentDefinition gives each pod a second interface, `net1`: a macvlan on the node's `ens18` with
   a fixed MAC. The pod's link-local address follows from that MAC, so OPNsense can route to it
@@ -49,7 +51,7 @@ shard k its index, `SUBNET_ID` `1k` and MAC `02:00:00:00:00:1k`. OPNsense alread
   and when each last changed, without downloading any. Then it downloads only the painted
   tiles, most recently changed first, so the first keyframe is as close to one moment as it
   can be. The timelapse starts there.
-- **Hot, per shard:** a 25 Gi `longhorn-nvme` volume at `/data`: recent captures as Wplace
+- **Hot, per shard:** a 60 Gi `longhorn-nvme` volume at `/data`: recent captures as Wplace
   serves them, the journal, learned state, and each timelapse page's last segment. These are
   many small files, which the HDD NAS writes about ten times slower than a local disk. The
   volumes live on olympus-1's NVMe disk; a shard on olympus-2 reaches its volume over the
