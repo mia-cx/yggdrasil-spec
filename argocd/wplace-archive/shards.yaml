@@ -23,7 +23,7 @@ spec:
       terminationGracePeriodSeconds: 120
       initContainers:
         - name: egress
-          image: ghcr.io/mia-cx/wplace-archive@sha256:0c59d541248ebb8e6e28b66100dc59703ae290e2091279565bdbfe3cdb0c8dba
+          image: ghcr.io/mia-cx/wplace-archive@sha256:f462c958370f2822a5a45a388885e913038fea221286f60cabe72930147a5976
           restartPolicy: Always
           command: [wpa-pod-egress]
           env:
@@ -48,7 +48,7 @@ spec:
             - { name: egress, mountPath: /run/egress }
       containers:
         - name: archiver
-          image: ghcr.io/mia-cx/wplace-archive@sha256:0c59d541248ebb8e6e28b66100dc59703ae290e2091279565bdbfe3cdb0c8dba
+          image: ghcr.io/mia-cx/wplace-archive@sha256:f462c958370f2822a5a45a388885e913038fea221286f60cabe72930147a5976
           # Start from the sidecar's /64; restart when the sidecar moves to a new one.
           command:
             - sh
@@ -127,7 +127,7 @@ spec:
       terminationGracePeriodSeconds: 120
       initContainers:
         - name: egress
-          image: ghcr.io/mia-cx/wplace-archive@sha256:0c59d541248ebb8e6e28b66100dc59703ae290e2091279565bdbfe3cdb0c8dba
+          image: ghcr.io/mia-cx/wplace-archive@sha256:f462c958370f2822a5a45a388885e913038fea221286f60cabe72930147a5976
           restartPolicy: Always
           command: [wpa-pod-egress]
           env:
@@ -152,7 +152,7 @@ spec:
             - { name: egress, mountPath: /run/egress }
       containers:
         - name: archiver
-          image: ghcr.io/mia-cx/wplace-archive@sha256:0c59d541248ebb8e6e28b66100dc59703ae290e2091279565bdbfe3cdb0c8dba
+          image: ghcr.io/mia-cx/wplace-archive@sha256:f462c958370f2822a5a45a388885e913038fea221286f60cabe72930147a5976
           # Start from the sidecar's /64; restart when the sidecar moves to a new one.
           command:
             - sh
