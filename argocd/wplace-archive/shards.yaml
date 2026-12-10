@@ -93,14 +93,14 @@ spec:
           persistentVolumeClaim: { claimName: wplace-archive }
         - name: egress
           emptyDir: { medium: Memory, sizeLimit: 1Mi }
-  # The hot volume: the store and the timelapse working directory, many small files, on the
-  # node's disk. Each publish packs what it encoded onto /archive and frees it again.
+  # The hot volume: the store and the timelapse working directory, many small files, on
+  # olympus-1's NVMe disk. Each publish packs what it encoded onto /archive and frees it again.
   volumeClaimTemplates:
     - metadata:
         name: data
       spec:
         accessModes: [ReadWriteOnce]
-        storageClassName: longhorn-single
+        storageClassName: longhorn-nvme
         resources:
           requests:
             storage: 25Gi
@@ -197,14 +197,14 @@ spec:
           persistentVolumeClaim: { claimName: wplace-archive }
         - name: egress
           emptyDir: { medium: Memory, sizeLimit: 1Mi }
-  # The hot volume: the store and the timelapse working directory, many small files, on the
-  # node's disk. Each publish packs what it encoded onto /archive and frees it again.
+  # The hot volume: the store and the timelapse working directory, many small files, on
+  # olympus-1's NVMe disk. Each publish packs what it encoded onto /archive and frees it again.
   volumeClaimTemplates:
     - metadata:
         name: data
       spec:
         accessModes: [ReadWriteOnce]
-        storageClassName: longhorn-single
+        storageClassName: longhorn-nvme
         resources:
           requests:
             storage: 25Gi

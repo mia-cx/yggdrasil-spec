@@ -40,9 +40,11 @@ IDs `10` to `1f`, and each StatefulSet claims its own hot volume.
 
 ## Storage and the publish cycle
 
-- **Hot, per shard:** a 25 Gi `longhorn-single` volume at `/data`: the store (captures as
+- **Hot, per shard:** a 25 Gi `longhorn-nvme` volume at `/data`: the store (captures as
   lossless WebP, the journal, learned state) and the timelapse working directory. These are
-  many small files, which the NAS writes about ten times slower than a local disk.
+  many small files, which the HDD NAS writes about ten times slower than a local disk. The
+  volumes live on olympus-1's NVMe disk; a shard on olympus-2 reaches its volume over the
+  network.
 - **Every 6 hours** each shard encodes what it captured, uploads the changed timelapse files to
   R2, packs that window's captures into one `.tar` under `/archive/captures/<shard>/`, and
   deletes the packed captures and uploaded segments from its hot volume. The hot volume holds
