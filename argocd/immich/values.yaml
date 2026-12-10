@@ -76,6 +76,13 @@ server:
           image:
             repository: ghcr.io/immich-app/immich-server
             pullPolicy: IfNotPresent
+          # Caps decoding of huge images (a 64000x64000 PNG needs ~16 GiB) so the
+          # OOM killer takes this pod, not the control-plane node it shares.
+          resources:
+            requests:
+              memory: 2Gi
+            limits:
+              memory: 4Gi
   # Ingress handled by standalone IngressRoute CRD — see ingressroute.yaml
   ingress:
     main:
