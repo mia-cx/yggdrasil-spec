@@ -40,7 +40,7 @@ spec:
                   app: textile-web
       containers:
         - name: web
-          image: ghcr.io/mia-cx/textile/web@sha256:91bab4f1e4d1446b39e3c82c916ad397941d7ff864b135761000ee64f7f1c55d
+          image: ghcr.io/mia-cx/textile/web@sha256:c659413ac0f6a6a38365df6632def5ebfb3d10df5a4a7b8b4453f5ef32dc92d9
           imagePullPolicy: IfNotPresent
           securityContext:
             allowPrivilegeEscalation: false
