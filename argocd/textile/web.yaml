@@ -7,7 +7,7 @@ metadata:
   name: textile-web
   namespace: textile
 spec:
-  replicas: 2
+  replicas: 0 # Retired: staging runs on GKE and Cloudflare.
   # With one pod per node and two nodes, a surge pod has nowhere to go: replace one at a time.
   strategy:
     type: RollingUpdate

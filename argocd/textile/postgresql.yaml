@@ -10,6 +10,9 @@ metadata:
   namespace: textile
   annotations:
     argocd.argoproj.io/sync-wave: "-1"  # Before the bot hosts, which migrate it at startup.
+    # Retired: staging runs on GKE and Cloudflare. Hibernation stops the
+    # instances and keeps their volumes, so nothing is deleted.
+    cnpg.io/hibernation: "on"
 spec:
   imageName: ghcr.io/cloudnative-pg/postgresql:18.6-standard-trixie
   instances: 2
@@ -85,6 +88,8 @@ metadata:
   name: textile-db-weekly
   namespace: textile
 spec:
+  # Off while the cluster hibernates.
+  suspend: true
   schedule: "0 0 3 * * 0"
   immediate: true
   backupOwnerReference: self

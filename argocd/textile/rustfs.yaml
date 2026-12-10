@@ -23,7 +23,7 @@ metadata:
   annotations:
     argocd.argoproj.io/sync-wave: "-2"
 spec:
-  replicas: 1
+  replicas: 0 # Retired with the database it backs up; its volume stays.
   # The volume attaches to one pod at a time.
   strategy:
     type: Recreate
