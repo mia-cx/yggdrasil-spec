@@ -43,6 +43,8 @@ locals {
     "community-bot-token"        = "DISCORD_COMMUNITY_BOT_TOKEN"
     "community-guild-id"         = "DISCORD_COMMUNITY_GUILD_ID"
     "community-waitlist-role-id" = "DISCORD_COMMUNITY_WAITLIST_ROLE_ID"
+    # The bundling Worker on Cloudflare, which bot hosts call to bundle a publish.
+    "bundler-secret" = "BUNDLER_SECRET"
   }
 
   # Every environment's secrets, keyed by Secret Manager ID.
