@@ -49,7 +49,6 @@ spec:
           type: RuntimeDefault
       containers:
         - name: storage
-          # textile main fe004e0.
           image: ghcr.io/mia-cx/textile/storage@sha256:3a7cc812475d427342db5d8a70694c0c6af742748e1ddf78882c15eca46c91c3
           imagePullPolicy: IfNotPresent
           securityContext:
