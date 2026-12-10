@@ -19,7 +19,7 @@ spec:
           restartPolicy: Never
           containers:
             - name: merge
-              image: ghcr.io/mia-cx/wplace-archive@sha256:f462c958370f2822a5a45a388885e913038fea221286f60cabe72930147a5976
+              image: ghcr.io/mia-cx/wplace-archive@sha256:7aaa2e388d6f988eea92975ac451bdf8eee106e56a5ba80d4033b2571a41f4d4
               command: [wpa-merge, /config/merge.toml]
               env:
                 - name: R2_ACCESS_KEY_ID
