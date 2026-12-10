@@ -64,36 +64,46 @@ spec:
               value: "0"
             - name: R2_ACCESS_KEY_ID
               valueFrom:
-                {
-                  secretKeyRef:
-                    { name: wplace-archive-r2, key: R2_ACCESS_KEY_ID },
-                }
+                secretKeyRef: { name: wplace-archive-r2, key: R2_ACCESS_KEY_ID }
             - name: R2_SECRET_ACCESS_KEY
               valueFrom:
-                {
-                  secretKeyRef:
-                    { name: wplace-archive-r2, key: R2_SECRET_ACCESS_KEY },
-                }
+                secretKeyRef:
+                  { name: wplace-archive-r2, key: R2_SECRET_ACCESS_KEY }
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
               drop: [ALL]
+          # WebP conversion and encoding take every core they get; the first pass of a
+          # fresh shard is CPU-bound for about an hour, the rest light.
           resources:
-            requests: { cpu: 500m, memory: 3Gi }
-            limits: { memory: 7Gi }
+            requests: { cpu: "1", memory: 2Gi }
+            limits: { memory: 6Gi }
           volumeMounts:
             - { name: config, mountPath: /config, readOnly: true }
-            - { name: data, mountPath: /data, subPath: shard-0 }
+            - { name: data, mountPath: /data }
+            - { name: archive, mountPath: /archive }
             - { name: egress, mountPath: /run/egress, readOnly: true }
       securityContext:
+        fsGroup: 10001
         seccompProfile: { type: RuntimeDefault }
       volumes:
         - name: config
           configMap: { name: wplace-archive }
-        - name: data
+        - name: archive
           persistentVolumeClaim: { claimName: wplace-archive }
         - name: egress
           emptyDir: { medium: Memory, sizeLimit: 1Mi }
+  # The hot volume: the store and the timelapse working directory, many small files, on the
+  # node's disk. Each publish packs what it encoded onto /archive and frees it again.
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: [ReadWriteOnce]
+        storageClassName: longhorn-single
+        resources:
+          requests:
+            storage: 25Gi
 ---
 apiVersion: apps/v1
 kind: StatefulSet
@@ -158,33 +168,43 @@ spec:
               value: "1"
             - name: R2_ACCESS_KEY_ID
               valueFrom:
-                {
-                  secretKeyRef:
-                    { name: wplace-archive-r2, key: R2_ACCESS_KEY_ID },
-                }
+                secretKeyRef: { name: wplace-archive-r2, key: R2_ACCESS_KEY_ID }
             - name: R2_SECRET_ACCESS_KEY
               valueFrom:
-                {
-                  secretKeyRef:
-                    { name: wplace-archive-r2, key: R2_SECRET_ACCESS_KEY },
-                }
+                secretKeyRef:
+                  { name: wplace-archive-r2, key: R2_SECRET_ACCESS_KEY }
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
               drop: [ALL]
+          # WebP conversion and encoding take every core they get; the first pass of a
+          # fresh shard is CPU-bound for about an hour, the rest light.
           resources:
-            requests: { cpu: 500m, memory: 3Gi }
-            limits: { memory: 7Gi }
+            requests: { cpu: "1", memory: 2Gi }
+            limits: { memory: 6Gi }
           volumeMounts:
             - { name: config, mountPath: /config, readOnly: true }
-            - { name: data, mountPath: /data, subPath: shard-1 }
+            - { name: data, mountPath: /data }
+            - { name: archive, mountPath: /archive }
             - { name: egress, mountPath: /run/egress, readOnly: true }
       securityContext:
+        fsGroup: 10001
         seccompProfile: { type: RuntimeDefault }
       volumes:
         - name: config
           configMap: { name: wplace-archive }
-        - name: data
+        - name: archive
           persistentVolumeClaim: { claimName: wplace-archive }
         - name: egress
           emptyDir: { medium: Memory, sizeLimit: 1Mi }
+  # The hot volume: the store and the timelapse working directory, many small files, on the
+  # node's disk. Each publish packs what it encoded onto /archive and frees it again.
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: [ReadWriteOnce]
+        storageClassName: longhorn-single
+        resources:
+          requests:
+            storage: 25Gi

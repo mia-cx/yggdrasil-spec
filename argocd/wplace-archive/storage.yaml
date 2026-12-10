@@ -1,18 +1,19 @@
-## One directory on the media pool for the whole archive: a subdirectory per shard and one
-## for wpa-merge. The store needs NFSv4.2 for hard links, fsync and its single-writer lock.
+## Long-term storage on the HDD pool (NFS): each shard's packed captures under captures/, and
+## wpa-merge's state under merge/. Both are few, large files, which suit NFS; the shards'
+## many small files live on their Longhorn volumes instead (see shards.yaml).
 apiVersion: v1
 kind: PersistentVolume
 metadata:
   name: wplace-archive-nfs
 spec:
   capacity:
-    storage: 1Ti
+    storage: 2Ti
   accessModes: [ReadWriteMany]
   persistentVolumeReclaimPolicy: Retain
   storageClassName: ""
   nfs:
     server: 10.0.1.9
-    path: /mnt/media/wplace-archive
+    path: /mnt/downloads/wplace
   mountOptions:
     - nfsvers=4.2
     - hard
@@ -32,4 +33,4 @@ spec:
   volumeName: wplace-archive-nfs
   resources:
     requests:
-      storage: 1Ti
+      storage: 2Ti

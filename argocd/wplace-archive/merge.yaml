@@ -1,12 +1,11 @@
-## Builds timelapse levels 7–11 and the root manifest and trends from the shards' uploads.
-## Suspended until wpa-merge streams pages: a whole-canvas merge holds ~11 GiB of pages today.
+## Builds timelapse levels 7–11 and the root manifest and trends from the shards' uploads to
+## R2, bottom-up one subtree at a time, so memory stays small. Its state lives on the HDD pool.
 apiVersion: batch/v1
 kind: CronJob
 metadata:
   name: merge
   namespace: wplace-archive
 spec:
-  suspend: true
   schedule: "30 */6 * * *"
   concurrencyPolicy: Forbid
   jobTemplate:
@@ -40,15 +39,15 @@ spec:
                 capabilities:
                   drop: [ALL]
               resources:
-                requests: { cpu: 500m, memory: 2Gi }
-                limits: { memory: 12Gi }
+                requests: { cpu: 500m, memory: 512Mi }
+                limits: { memory: 4Gi }
               volumeMounts:
                 - { name: config, mountPath: /config, readOnly: true }
-                - { name: data, mountPath: /data, subPath: merge }
+                - { name: archive, mountPath: /archive }
           securityContext:
             seccompProfile: { type: RuntimeDefault }
           volumes:
             - name: config
               configMap: { name: wplace-archive }
-            - name: data
+            - name: archive
               persistentVolumeClaim: { claimName: wplace-archive }

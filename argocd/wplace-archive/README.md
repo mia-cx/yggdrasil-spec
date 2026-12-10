@@ -6,8 +6,9 @@ under `tools/wplace-archive`; its image is `ghcr.io/mia-cx/wplace-archive`, pinn
 
 ## Egress: a routed /64 per pod
 
-Wplace limits tile requests per source address, so each shard sends from 64 addresses at
-20 req/s each. Every shard pod gets a whole /64 out of the home /56, routed to it by OPNsense:
+Wplace limits tile requests per source address, so each shard sends from 350 addresses at
+20 req/s each: together the two shards ask the whole canvas in about five minutes. Every
+shard pod gets a whole /64 out of the home /56, routed to it by OPNsense:
 
 - `network.yaml` gives each pod a second interface, `net1`: a macvlan on the node's `ens18` with
   a fixed MAC. The pod's link-local address follows from that MAC, so OPNsense can route to it
@@ -34,20 +35,29 @@ firewall is on; it is off. Set `macfilter: 0` on the node VMs before turning it 
 ## Adding a shard
 
 `[shard] count` in `config.yaml` is a power of two, so the next step is four shards. Copy a
-StatefulSet in `shards.yaml` with the next index, `SUBNET_ID`, MAC and `subPath`, and create its
-directory on the media pool (below). OPNsense already routes IDs `10` to `1f`.
+StatefulSet in `shards.yaml` with the next index, `SUBNET_ID` and MAC. OPNsense already routes
+IDs `10` to `1f`, and each StatefulSet claims its own hot volume.
 
-## Storage
+## Storage and the publish cycle
 
-Everything lives on the media pool at `/mnt/media/wplace-archive`: `shard-<k>/` per shard (store
-and timelapse) and `merge/` for wpa-merge. Create a new shard's directory with mode `0777` before
-its first start; kubelet would otherwise create it owned by root.
+- **Hot, per shard:** a 25 Gi `longhorn-single` volume at `/data`: the store (captures as
+  lossless WebP, the journal, learned state) and the timelapse working directory. These are
+  many small files, which the NAS writes about ten times slower than a local disk.
+- **Every 6 hours** each shard encodes what it captured, uploads the changed timelapse files to
+  R2, packs that window's captures into one `.tar` under `/archive/captures/<shard>/`, and
+  deletes the packed captures and uploaded segments from its hot volume. The hot volume holds
+  about six hours of captures plus each page's open segment.
+- **Long-term:** `/archive` is `/mnt/downloads/wplace` on the HDD pool (NFS): the capture packs,
+  and `merge/` for wpa-merge's state. The timelapse itself lives in R2, and the packs can
+  rebuild it.
+
+A fresh shard's first pass converts about a million tiles to WebP, so it runs CPU-bound for
+about an hour before settling.
 
 ## Merge
 
-The `merge` CronJob builds levels 7–11 and the root manifest from the shards' uploads every six
-hours. It stays suspended until wpa-merge streams its pages: a whole-canvas merge holds about
-11 GiB of pages in memory today.
+The `merge` CronJob builds levels 7–11 and the root manifest and trends from the shards'
+uploads every six hours, bottom-up one subtree at a time, so it needs little memory.
 
 ## Provisioning
 
@@ -58,7 +68,8 @@ hours. It stays suspended until wpa-merge streams its pages: a whole-canvas merg
      --from-literal=R2_ACCESS_KEY_ID=… --from-literal=R2_SECRET_ACCESS_KEY=…
    ```
 
-2. On an OPNsense reinstall, restore the `routed64` hook file: config backups carry the rule,
+2. Create `/mnt/downloads/wplace` with mode `0777` on the HDD pool before the first start.
+3. On an OPNsense reinstall, restore the `routed64` hook file: config backups carry the rule,
    but not the hook.
 
 ## Multus
