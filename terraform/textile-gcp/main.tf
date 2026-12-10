@@ -28,6 +28,11 @@ locals {
     "token-vault-key"  = "TOKEN_VAULT_KEY"
     "bot-host-secret"  = "BOT_HOST_SECRET"
     "allowed-user-ids" = "DISCORD_OAUTH_ALLOWED_USER_IDS"
+    # The storage Worker on Cloudflare: its shared secret, and the Cloudflare
+    # Access service token its hostname requires.
+    "storage-secret"               = "STORAGE_SECRET"
+    "storage-access-client-id"     = "STORAGE_ACCESS_CLIENT_ID"
+    "storage-access-client-secret" = "STORAGE_ACCESS_CLIENT_SECRET"
   }
 
   # Every environment's secrets, keyed by Secret Manager ID.

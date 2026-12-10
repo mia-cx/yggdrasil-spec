@@ -8,6 +8,7 @@ The Google Cloud half of Textile: bot hosts on GKE Autopilot, in project `textil
 | Cloud Router and Cloud NAT `textile`                                                     | Egress for private nodes and pods, with dynamic port allocation so many Gateway sockets to the same Discord address fit on one node.       |
 | GKE Autopilot cluster `textile`                                                          | Regional, regular channel, private nodes, Workload Identity. People and ArgoCD reach the control plane on its IAM-authorized DNS endpoint. |
 | Secrets `textile-token-vault-key`, `textile-bot-host-secret`, `textile-allowed-user-ids` | Production's, in Secret Manager, replicated in `us-east1` only. They start empty.                                                          |
+| Secrets `textile-storage-secret`, `textile-storage-access-client-id`, `…-client-secret`  | Production's storage Worker secret, and the Cloudflare Access service token that guards the storage Worker's hostname.                     |
 | The same three, prefixed `textile-staging-`                                              | Staging's, likewise.                                                                                                                       |
 | Service account `textile-bot-host`                                                       | Production's bot-host pods act as it through Kubernetes service account `textile/textile-bot-host`. It reads production's secrets only.    |
 | Service account `textile-staging-bot-host`                                               | Staging's, through `textile-staging/textile-bot-host`. It reads staging's secrets only.                                                    |
@@ -78,7 +79,9 @@ Run these from a machine where `gcloud` is signed in as a project owner. Each st
      --project=textile-515510 --data-file=-
    ```
 
-   Staging's three take the same commands with the `textile-staging-` prefix. Its vault key is another new one, saved as "Textile staging TOKEN_VAULT_KEY", and its allowlist names only the owner.
+   The three storage secrets come from Cloudflare: `STORAGE_SECRET` is the value given to the storage Worker with `wrangler secret put`, and the Access pair is the service token created for the storage Worker's hostname (`apps/docs/content/operating.md` in mia-cx/textile).
+
+   Staging's secrets take the same commands with the `textile-staging-` prefix. Its vault key is another new one, saved as "Textile staging TOKEN_VAULT_KEY", and its allowlist names only the owner.
 
 6. Check that you can reach the cluster:
 
@@ -102,7 +105,7 @@ At launch size: two production bot-host pods of 0.25 vCPU and 512 MiB each, all 
 | Cloud NAT address           | 1 IP × $0.005/h                                    | $3.65         | [Cloud NAT pricing](https://cloud.google.com/nat/pricing)                                                   |
 | Cloud NAT data processing   | about 10 GiB × $0.045                              | $0.45         | Cloud NAT pricing; the traffic is unverified                                                                |
 | Internet egress             | Gateway, REST and voice traffic out                | unverified    | [Network pricing](https://cloud.google.com/vpc/network-pricing)                                             |
-| Secret Manager              | 6 active versions, under 10,000 reads              | $0.00         | [Secret Manager pricing](https://cloud.google.com/secret-manager/pricing): 6 versions and 10,000 reads free |
+| Secret Manager              | 12 active versions, under 10,000 reads: 6 × $0.06  | $0.36         | [Secret Manager pricing](https://cloud.google.com/secret-manager/pricing): 6 versions and 10,000 reads free |
 | State bucket                | a few KB                                           | < $0.01       | unverified                                                                                                  |
 | **Total**                   |                                                    | **about $26** | plus egress, and Cloudflare's Durable Objects and D1                                                        |
 
