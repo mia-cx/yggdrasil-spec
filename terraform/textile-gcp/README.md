@@ -1,14 +1,16 @@
 # Textile on Google Cloud
 
-The Google Cloud half of Textile production: bot hosts on GKE Autopilot, in project `textile-515510`, region `us-east1`, next to Discord. The cluster holds no database: bot hosts keep their state on Cloudflare, in Durable Objects and D1 pinned to eastern North America. Staging runs on olympus from [`argocd/textile/`](../../argocd/textile/README.md). Nothing here takes inbound traffic. The dispatch Worker on Cloudflare will reach bot hosts through Cloudflare Tunnel.
+The Google Cloud half of Textile: bot hosts on GKE Autopilot, in project `textile-515510`, region `us-east1`, next to Discord. One cluster holds production in namespace `textile` and staging in namespace `textile-staging`. Each environment's bot hosts act as their own service account and read only their own secrets. The cluster holds no database: bot hosts keep their state on Cloudflare, in Durable Objects and D1 pinned to eastern North America. Until staging moves here, it keeps running on olympus from [`argocd/textile/`](../../argocd/textile/README.md). Nothing here takes inbound traffic. The dispatch Workers on Cloudflare will reach bot hosts through Cloudflare Tunnel.
 
 | Resource                                                                                 | What it is                                                                                                                                 |
 | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
 | VPC `textile`, subnet `textile-us-east1`                                                 | Nodes `10.0.0.0/20`, pods `10.4.0.0/16`, services `10.8.0.0/20`. No ingress firewall rules.                                                |
 | Cloud Router and Cloud NAT `textile`                                                     | Egress for private nodes and pods, with dynamic port allocation so many Gateway sockets to the same Discord address fit on one node.       |
 | GKE Autopilot cluster `textile`                                                          | Regional, regular channel, private nodes, Workload Identity. People and ArgoCD reach the control plane on its IAM-authorized DNS endpoint. |
-| Secrets `textile-token-vault-key`, `textile-bot-host-secret`, `textile-allowed-user-ids` | Secret Manager, replicated in `us-east1` only. They start empty.                                                                           |
-| Service account `textile-bot-host`                                                       | Bot-host pods act as it through Kubernetes service account `textile/textile-bot-host`. It can read the three secrets.                      |
+| Secrets `textile-token-vault-key`, `textile-bot-host-secret`, `textile-allowed-user-ids` | Production's, in Secret Manager, replicated in `us-east1` only. They start empty.                                                          |
+| The same three, prefixed `textile-staging-`                                              | Staging's, likewise.                                                                                                                       |
+| Service account `textile-bot-host`                                                       | Production's bot-host pods act as it through Kubernetes service account `textile/textile-bot-host`. It reads production's secrets only.    |
+| Service account `textile-staging-bot-host`                                               | Staging's, through `textile-staging/textile-bot-host`. It reads staging's secrets only.                                                    |
 
 OpenTofu refuses to destroy the cluster.
 
@@ -42,7 +44,7 @@ Run these from a machine where `gcloud` is signed in as a project owner. Each st
    tofu plan -out=textile.tfplan
    ```
 
-   Expect 20 to add, 0 to change, 0 to destroy.
+   Expect 27 to add, 0 to change, 0 to destroy.
 
 4. Apply it:
 
@@ -67,6 +69,8 @@ Run these from a machine where `gcloud` is signed in as a project owner. Each st
    printf %s '<id>,<id>' | gcloud secrets versions add textile-allowed-user-ids --data-file=-
    ```
 
+   Staging's three take the same commands with the `textile-staging-` prefix. Its vault key is another new one, saved as "Textile staging TOKEN_VAULT_KEY", and its allowlist names only the owner.
+
 6. Check that you can reach the cluster:
 
    ```sh
@@ -76,7 +80,7 @@ Run these from a machine where `gcloud` is signed in as a project owner. Each st
 
 ## Monthly cost
 
-At launch size: two bot-host pods of 0.25 vCPU and 512 MiB each, all month.
+At launch size: two production bot-host pods of 0.25 vCPU and 512 MiB each, all month. Staging adds its own pods at the same rates, about $10 a month for each one it runs.
 
 | Item                        | Calculation                                        | Monthly       | Source                                                                                                      |
 | --------------------------- | -------------------------------------------------- | ------------- | ----------------------------------------------------------------------------------------------------------- |
@@ -88,7 +92,7 @@ At launch size: two bot-host pods of 0.25 vCPU and 512 MiB each, all month.
 | Cloud NAT address           | 1 IP × $0.005/h                                    | $3.65         | [Cloud NAT pricing](https://cloud.google.com/nat/pricing)                                                   |
 | Cloud NAT data processing   | about 10 GiB × $0.045                              | $0.45         | Cloud NAT pricing; the traffic is unverified                                                                |
 | Internet egress             | Gateway, REST and voice traffic out                | unverified    | [Network pricing](https://cloud.google.com/vpc/network-pricing)                                             |
-| Secret Manager              | 3 active versions, under 10,000 reads              | $0.00         | [Secret Manager pricing](https://cloud.google.com/secret-manager/pricing): 6 versions and 10,000 reads free |
+| Secret Manager              | 6 active versions, under 10,000 reads              | $0.00         | [Secret Manager pricing](https://cloud.google.com/secret-manager/pricing): 6 versions and 10,000 reads free |
 | State bucket                | a few KB                                           | < $0.01       | unverified                                                                                                  |
 | **Total**                   |                                                    | **about $26** | plus egress, and Cloudflare's Durable Objects and D1                                                        |
 
@@ -98,7 +102,7 @@ The pod rates are the monthly `us-east1` prices for the default general-purpose 
 
 These are separate changes:
 
-1. Kubernetes manifests for production bot hosts: StatefulSet, headless Service, NetworkPolicy, and service account `textile/textile-bot-host` annotated with `iam.gke.io/gcp-service-account: textile-bot-host@textile-515510.iam.gserviceaccount.com`.
-2. ArgoCD wiring: either olympus's ArgoCD deploys to this cluster through the DNS endpoint, or the cluster runs its own ArgoCD.
+1. Kubernetes manifests for each environment's bot hosts: StatefulSet, headless Service, NetworkPolicy, and service account `textile-bot-host` annotated with `iam.gke.io/gcp-service-account`, using the email `tofu output bot_host_google_service_accounts` gives for that environment.
+2. Deploys: GitHub Actions applying the manifests through Workload Identity Federation, so no key exists, or an ArgoCD running in this cluster.
 3. Cloudflare Tunnel from the cluster to the dispatch Worker, with `cloudflared` as a Deployment.
 4. Secret sync from Secret Manager into the cluster, for example with GKE's Secret Manager add-on or External Secrets.
