@@ -1,7 +1,7 @@
 ## Values for the wplace-archive chart (mia-cx/Caelestis tools/wplace-archive/chart, at the
 ## revision pinned in argocd/_apps/wplace-archive.yaml).
 image:
-  digest: sha256:682af96ca4ae3864578197e357638a092b104e02be126e2ec4b8c64a295f7204
+  digest: sha256:f8e952690cb076cf50d94e39378de4ccde85f9aa3adaee240906bb74115af782
 
 shards: 2
 
