@@ -10,9 +10,9 @@ count, storage and R2 endpoint. `storage.yaml` holds the merge's NFS volume.
 
 Wplace limits tile requests per source address, so each shard can send from 512 addresses at
 20 req/s each, 10240 req/s. Only the first snapshot uses all of it. After that, each tile is
-polled once the chance it has changed since its last poll reaches `archive.changeChance`
-(0.2). The status line's `req/change` shows what that costs; lower the value when it stays
-above 3. Every shard pod gets a whole /64 out of the home /56, routed to it by OPNsense:
+polled about once per gap it has shown between changes, and while it is being painted, again
+about as soon after a poll as it was last painted before it. The status line's `req/change`
+shows what that costs. Every shard pod gets a whole /64 out of the home /56, routed to it by OPNsense:
 
 - The chart's NetworkAttachmentDefinition gives each pod a second interface, `net1`: a macvlan on the node's `ens18` with
   a fixed MAC. The pod's link-local address follows from that MAC, so OPNsense can route to it
