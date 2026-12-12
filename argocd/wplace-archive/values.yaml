@@ -1,7 +1,12 @@
 ## Values for the wplace-archive chart (mia-cx/Caelestis tools/wplace-archive/chart, at the
 ## revision pinned in argocd/_apps/wplace-archive.yaml).
 image:
-  digest: sha256:83b4efe25f73689a94f8bc0deb64f4cf2590b2d16f57392e72cd6947f86833b3
+  digest: sha256:03c90935d751157cb917e64f12c4e13d7868e8759c2226710fb71994caa36f8d
+
+# The encoder mounts every shard's volume, so the shards and the encoder all run on the node
+# holding the longhorn-nvme volumes.
+nodeSelector:
+  kubernetes.io/hostname: hydra-olympus-1
 
 shards: 2
 
@@ -15,12 +20,14 @@ publish:
   endpoint: https://492214885e7a580ccc1d141dfdb4dc5f.r2.cloudflarestorage.com
 
 shard:
-  # The first encode of a full snapshot needs more than the chart's 6Gi.
   resources:
-    limits: { memory: 12Gi }
+    limits: { memory: 8Gi }
   storage:
     storageClass: longhorn-nvme
     size: 60Gi
+
+encoder:
+  threads: 8
 
 merge:
   existingClaim: wplace-archive
