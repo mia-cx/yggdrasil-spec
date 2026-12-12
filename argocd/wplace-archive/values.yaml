@@ -1,7 +1,7 @@
 ## Values for the wplace-archive chart (mia-cx/Caelestis tools/wplace-archive/chart, at the
 ## revision pinned in argocd/_apps/wplace-archive.yaml).
 image:
-  digest: sha256:03c90935d751157cb917e64f12c4e13d7868e8759c2226710fb71994caa36f8d
+  digest: sha256:82a00b58d750fbbbc836181de843eb99330baa3166d5943a62bec4ace43b4a3d
 
 # The encoder mounts every shard's volume, so the shards and the encoder all run on the node
 # holding the longhorn-nvme volumes.
