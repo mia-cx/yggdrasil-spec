@@ -61,7 +61,7 @@ shard k its index, `SUBNET_ID` `1k` and MAC `02:00:00:00:00:1k`. OPNsense alread
   many small files, which the HDD NAS writes about ten times slower than a local disk. The
   volumes live on olympus-1's NVMe disk.
 - **Every 5 minutes** the encoder encodes each shard's new captures into that shard's
-  timelapse, at most 250,000 revisions per run (`publish.maxRevisions`), so a fresh snapshot
+  timelapse, at most 25,000 revisions per run (`publish.maxRevisions`), so a fresh snapshot
   drains in batches. The shard then deletes the captures encoded. Level 0 of the timelapse is
   a lossless record of every change, so the captures aren't kept.
 - **Every 6 hours** the encoder uploads the changed timelapse files to R2 and deletes the
