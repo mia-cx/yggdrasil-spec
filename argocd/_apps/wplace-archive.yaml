@@ -8,7 +8,7 @@ spec:
   project: default
   sources:
     - repoURL: https://github.com/mia-cx/Caelestis.git
-      targetRevision: 70a6de1aeecfbdd5c23993e6b4830b234a53761e
+      targetRevision: e52247d19d3be51d6f140158647f21f93fed3d88
       path: tools/wplace-archive/chart
       helm:
         releaseName: wplace-archive
