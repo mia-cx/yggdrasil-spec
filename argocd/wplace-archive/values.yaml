@@ -15,6 +15,9 @@ publish:
   endpoint: https://492214885e7a580ccc1d141dfdb4dc5f.r2.cloudflarestorage.com
 
 shard:
+  # The first encode of a full snapshot needs more than the chart's 6Gi.
+  resources:
+    limits: { memory: 12Gi }
   storage:
     storageClass: longhorn-nvme
     size: 60Gi
