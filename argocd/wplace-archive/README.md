@@ -64,13 +64,15 @@ shard k its index, `SUBNET_ID` `1k` and MAC `02:00:00:00:00:1k`. OPNsense alread
   timelapse, at most 25,000 revisions per run (`publish.maxRevisions`), so a fresh snapshot
   drains in batches. The shard then deletes the captures encoded. Level 0 of the timelapse is
   a lossless record of every change, so the captures aren't kept.
-- **Every 6 hours** the encoder uploads the changed timelapse files to R2 and deletes the
-  uploaded segments, except each page's last, which the next encode continues.
+- **Every `publish.every`** (hourly while shard-0's snapshot drains, then 6 hours) the encoder
+  uploads what changed to R2 as one pack plus the shard's manifest (timelapse format 4, two
+  writes per upload), and deletes the uploaded segments, except each page's last, which the
+  next encode continues. Now and then an upload merges older packs into one.
 
 ## Merge
 
 The `merge` CronJob builds levels 7–11 and the root manifest and trends from the shards'
-uploads every six hours, bottom-up one subtree at a time, so it needs little memory. Its own
+packs, found through their manifests, every six hours, bottom-up one subtree at a time, so it needs little memory. Its own
 timelapse directory lives on `/mnt/downloads/wplace` on the HDD pool (NFS, `storage.yaml`).
 
 ## Provisioning
