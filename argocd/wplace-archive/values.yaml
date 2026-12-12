@@ -18,6 +18,9 @@ archive:
 
 publish:
   endpoint: https://492214885e7a580ccc1d141dfdb4dc5f.r2.cloudflarestorage.com
+  # A batch stages its mip keyframes lossless until it ends. A 250,000-revision batch of
+  # shard-0's snapshot staged over 32 GB and filled its 60Gi volume.
+  maxRevisions: 25000
 
 shard:
   resources:
