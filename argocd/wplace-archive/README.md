@@ -40,8 +40,11 @@ firewall is on; it is off. Set `macfilter: 0` on the node VMs before turning it 
 
 ## Scheduling and adding shards
 
-Shards spread evenly over the nodes: no node runs more than one shard more than any other.
-Each shard's encoder runs on 4 threads (`shard.encodeThreads`).
+The shards only capture. One `encoder` pod encodes and uploads every shard's timelapse, one
+shard at a time, on 8 threads (`encoder.threads`). It mounts each shard's volume, and a
+ReadWriteOnce volume mounts only on the node it's attached to. So `nodeSelector` pins the
+shards and the encoder to olympus-1, which holds the `longhorn-nvme` volumes and has the
+fastest CPU.
 
 `shards` in `values.yaml` is a power of two up to 16, so the next step is four. The chart gives
 shard k its index, `SUBNET_ID` `1k` and MAC `02:00:00:00:00:1k`. OPNsense already routes IDs
@@ -56,12 +59,13 @@ shard k its index, `SUBNET_ID` `1k` and MAC `02:00:00:00:00:1k`. OPNsense alread
 - **Hot, per shard:** a 60 Gi `longhorn-nvme` volume at `/data`: recent captures as Wplace
   serves them, the journal, learned state, and each timelapse page's last segment. These are
   many small files, which the HDD NAS writes about ten times slower than a local disk. The
-  volumes live on olympus-1's NVMe disk; a shard on olympus-2 reaches its volume over the
-  network.
-- **Every 5 minutes** each shard encodes its new captures into the timelapse and deletes them.
-  Level 0 of the timelapse is a lossless record of every change, so the captures aren't kept.
-- **Every 6 hours** it uploads the changed timelapse files to R2 and deletes the uploaded
-  segments, except each page's last, which the next encode continues.
+  volumes live on olympus-1's NVMe disk.
+- **Every 5 minutes** the encoder encodes each shard's new captures into that shard's
+  timelapse, at most 250,000 revisions per run (`publish.maxRevisions`), so a fresh snapshot
+  drains in batches. The shard then deletes the captures encoded. Level 0 of the timelapse is
+  a lossless record of every change, so the captures aren't kept.
+- **Every 6 hours** the encoder uploads the changed timelapse files to R2 and deletes the
+  uploaded segments, except each page's last, which the next encode continues.
 
 ## Merge
 
