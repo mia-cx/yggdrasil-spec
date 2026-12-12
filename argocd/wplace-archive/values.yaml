@@ -21,6 +21,9 @@ publish:
   # A batch stages its mip keyframes lossless until it ends. A 250,000-revision batch of
   # shard-0's snapshot staged over 32 GB and filled its 60Gi volume.
   maxRevisions: 25000
+  # Hourly while shard-0's snapshot drains: each batch leaves ~5 GB of closed mip segments
+  # on the volume until an upload prunes them. Back to the chart's 6h once it has drained.
+  every: 1h
 
 shard:
   resources:
