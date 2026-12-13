@@ -24,6 +24,16 @@ kubectl -n longhorn-system patch nodes.longhorn.io hydra-olympus-1 --type merge 
   -p '{"spec":{"disks":{"nvme":{"path":"/var/lib/longhorn-nvme","allowScheduling":true,"storageReserved":0,"tags":["nvme"],"diskType":"filesystem"}}}}'
 ```
 
+## Nightly trim and snapshot cleanup
+
+`recurring-jobs.yaml` runs two Longhorn recurring jobs on every volume in the `default` group
+(those without recurring jobs of their own): `filesystem-trim` at 03:30 UTC hands the blocks a
+filesystem has freed back to the disk, and `snapshot-cleanup` at 04:00 purges system snapshots
+marked removed. Without the trim, a volume that rewrites a lot keeps every block it ever wrote:
+the wplace-archive shards once held 194 GB of the NVMe disk for 54 GB of files, and new volumes
+could no longer be scheduled there. To trim one volume now, POST
+`/v1/volumes/<pvc-id>?action=trimFilesystem` to `longhorn-backend:9500` from inside the cluster.
+
 ## Backups
 
 The `default` BackupTarget points at `nfs://10.0.1.9:/mnt/media/longhorn-backups` on the media NFS share. It is a live setting, not in Git; set it with `kubectl -n longhorn-system patch settings.longhorn.io backup-target --type merge -p '{"value":"nfs://10.0.1.9:/mnt/media/longhorn-backups"}'` on Longhorn 1.7, or on the `default` BackupTarget from 1.8 on. Nothing schedules backups; take one before every upgrade.
