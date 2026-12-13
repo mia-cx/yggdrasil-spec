@@ -33,7 +33,8 @@ shard:
     size: 60Gi
 
 encoder:
-  threads: 8
+  # 11 of olympus-1's 12 cores while the rebuild runs (CPU-bound); back to 8 afterwards.
+  threads: 11
   # Builds the one archive from the per-shard layout once, then encodes as usual. Set back
   # to false after the rebuild has published and the old objects are deleted.
   rebuild: true
