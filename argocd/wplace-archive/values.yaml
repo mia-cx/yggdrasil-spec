@@ -34,3 +34,11 @@ encoder:
   storage:
     storageClass: longhorn-nvme
     size: 10Gi
+
+# The Eralyon timelapse (cdn.caelest.is/eralyon/), built once from the weekly snapshots on
+# the downloads disk. Its working state lives on that disk too (storage.yaml): no Longhorn
+# disk has the ~100 GB it needs.
+backfill:
+  enabled: true
+  archiveClaim: eralyon-archive
+  workClaim: eralyon-work
