@@ -28,6 +28,7 @@ database:
 storage:
   adapter: filesystem
 persistence:
+  enabled: true
   storageClass: longhorn
   size: 30Gi
 
