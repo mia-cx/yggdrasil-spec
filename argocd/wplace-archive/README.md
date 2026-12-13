@@ -67,13 +67,13 @@ shard k its index, `SUBNET_ID` `1k` and MAC `02:00:00:00:00:1k`. OPNsense alread
   0–6, at most 25,000 revisions per run (`publish.maxRevisions`), so a fresh snapshot drains
   in batches. The shard then deletes the captures encoded. Level 0 of the timelapse is a
   lossless record of every change, so the captures aren't kept.
-- **Every `publish.every`** (hourly while shard-0's snapshot drains, then 6 hours) one publish
-  step builds levels 7–11 from the shards' level-6 pages, sets the archive's one clock (its
-  end is the earliest point every shard has encoded to), and uploads what changed to R2 as
-  packs of at most 32 MiB plus one manifest (timelapse format 4), then deletes the uploaded
-  segments, except each page's last, which the next encode continues.
-- **`encoder.rebuild`** builds the archive once from the old layout (a destination per shard
-  under `shards/` and a merged root) and logs which old objects to delete afterwards.
+- **Every 6 hours** (`publish.every`) one publish step builds levels 7–11 from the shards'
+  level-6 pages, sets the archive's one clock (its end is the earliest point every shard has
+  encoded to), and uploads what changed to R2 as packs of at most 32 MiB plus one manifest
+  (timelapse format 4), then deletes the uploaded segments, except each page's last, which
+  the next encode continues. A segment's keyframe goes up once; each later publish sends only
+  the events added since, as another zstd frame. A failed publish backs off instead of
+  retrying every encode round.
 
 ## Provisioning
 

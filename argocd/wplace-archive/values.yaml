@@ -1,7 +1,7 @@
 ## Values for the wplace-archive chart (mia-cx/Caelestis tools/wplace-archive/chart, at the
 ## revision pinned in argocd/_apps/wplace-archive.yaml).
 image:
-  digest: sha256:9991d99e2cf067907e1e9d75fc6cdce43159743d3293b599965bab0639f0cd8c
+  digest: sha256:e4e91a823615321be8dffa2aece0124f7fb51102006c0907d7813ede5c413b93
 
 # The encoder mounts every shard's volume, so the shards and the encoder all run on the node
 # holding the longhorn-nvme volumes.
@@ -30,11 +30,7 @@ shard:
     size: 60Gi
 
 encoder:
-  # 11 of olympus-1's 12 cores while the rebuild runs (CPU-bound); back to 8 afterwards.
-  threads: 11
-  # Builds the one archive from the per-shard layout once, then encodes as usual. Set back
-  # to false after the rebuild has published and the old objects are deleted.
-  rebuild: true
+  threads: 8
   storage:
     storageClass: longhorn-nvme
     size: 10Gi
