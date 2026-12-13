@@ -4,7 +4,8 @@ Archives every Wplace tile in two shards and publishes the timelapse to the R2 b
 `wplace-timelapse`. The archiver and its Helm chart live in [mia-cx/Caelestis](https://github.com/mia-cx/Caelestis/tree/feat/wplace-timelapse/tools/wplace-archive)
 under `tools/wplace-archive`. `argocd/_apps/wplace-archive.yaml` pins the chart's commit, and
 `values.yaml` here pins the image `ghcr.io/mia-cx/wplace-archive` by digest and sets the shard
-count, storage and R2 endpoint. `storage.yaml` holds the merge's NFS volume.
+count, storage and R2 endpoint. `storage.yaml` holds the NFS volume the retired merge job
+used; it goes once the old merge state is no longer needed.
 
 ## Egress: a routed /64 per pod
 
@@ -40,8 +41,10 @@ firewall is on; it is off. Set `macfilter: 0` on the node VMs before turning it 
 
 ## Scheduling and adding shards
 
-The shards only capture. One `encoder` pod encodes and uploads every shard's timelapse, one
-shard at a time, on 8 threads (`encoder.threads`). It mounts each shard's volume, and a
+The shards only capture. One `encoder` pod encodes every shard's captures in parallel, on 8
+threads (`encoder.threads`), and publishes them as one archive. It mounts each shard's volume
+and its own (`encoder.storage`, for the levels above the shards' and the archive's manifest),
+and a
 ReadWriteOnce volume mounts only on the node it's attached to. So `nodeSelector` pins the
 shards and the encoder to olympus-1, which holds the `longhorn-nvme` volumes and has the
 fastest CPU.
@@ -60,20 +63,17 @@ shard k its index, `SUBNET_ID` `1k` and MAC `02:00:00:00:00:1k`. OPNsense alread
   serves them, the journal, learned state, and each timelapse page's last segment. These are
   many small files, which the HDD NAS writes about ten times slower than a local disk. The
   volumes live on olympus-1's NVMe disk.
-- **Every 5 minutes** the encoder encodes each shard's new captures into that shard's
-  timelapse, at most 25,000 revisions per run (`publish.maxRevisions`), so a fresh snapshot
-  drains in batches. The shard then deletes the captures encoded. Level 0 of the timelapse is
-  a lossless record of every change, so the captures aren't kept.
-- **Every `publish.every`** (hourly while shard-0's snapshot drains, then 6 hours) the encoder
-  uploads what changed to R2 as one pack plus the shard's manifest (timelapse format 4, two
-  writes per upload), and deletes the uploaded segments, except each page's last, which the
-  next encode continues. Now and then an upload merges older packs into one.
-
-## Merge
-
-The `merge` CronJob builds levels 7–11 and the root manifest and trends from the shards'
-packs, found through their manifests, every six hours, bottom-up one subtree at a time, so it needs little memory. Its own
-timelapse directory lives on `/mnt/downloads/wplace` on the HDD pool (NFS, `storage.yaml`).
+- **Every 5 minutes** the encoder encodes each shard's new captures into that shard's levels
+  0–6, at most 25,000 revisions per run (`publish.maxRevisions`), so a fresh snapshot drains
+  in batches. The shard then deletes the captures encoded. Level 0 of the timelapse is a
+  lossless record of every change, so the captures aren't kept.
+- **Every `publish.every`** (hourly while shard-0's snapshot drains, then 6 hours) one publish
+  step builds levels 7–11 from the shards' level-6 pages, sets the archive's one clock (its
+  end is the earliest point every shard has encoded to), and uploads what changed to R2 as
+  packs of at most 32 MiB plus one manifest (timelapse format 4), then deletes the uploaded
+  segments, except each page's last, which the next encode continues.
+- **`encoder.rebuild`** builds the archive once from the old layout (a destination per shard
+  under `shards/` and a merged root) and logs which old objects to delete afterwards.
 
 ## Provisioning
 
@@ -84,8 +84,7 @@ timelapse directory lives on `/mnt/downloads/wplace` on the HDD pool (NFS, `stor
      --from-literal=R2_ACCESS_KEY_ID=… --from-literal=R2_SECRET_ACCESS_KEY=…
    ```
 
-2. Create `/mnt/downloads/wplace` with mode `0777` on the HDD pool before the first merge.
-3. On an OPNsense reinstall, restore the `routed64` hook file: config backups carry the rule,
+2. On an OPNsense reinstall, restore the `routed64` hook file: config backups carry the rule,
    but not the hook.
 
 ## Multus
