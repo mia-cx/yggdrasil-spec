@@ -1,0 +1,30 @@
+## Nightly upkeep for every volume (the `default` group: volumes without recurring jobs of
+## their own). A volume's replica keeps every block the filesystem ever wrote until it is
+## trimmed, so a volume that churns (the wplace-archive shards rewrite gigabytes a day) grows
+## on its disk far past what its filesystem holds; the shards' volumes once took 194 GB of the
+## NVMe disk for 54 GB of files and blocked new volumes. Trimming hands the freed blocks back.
+## The cleanup then purges system snapshots marked removed (left by expansions and the like),
+## which trimming alone can't free.
+apiVersion: longhorn.io/v1beta2
+kind: RecurringJob
+metadata:
+  name: filesystem-trim
+  namespace: longhorn-system
+spec:
+  task: filesystem-trim
+  cron: "30 3 * * *"
+  groups: [default]
+  retain: 0
+  concurrency: 2
+---
+apiVersion: longhorn.io/v1beta2
+kind: RecurringJob
+metadata:
+  name: snapshot-cleanup
+  namespace: longhorn-system
+spec:
+  task: snapshot-cleanup
+  cron: "0 4 * * *"
+  groups: [default]
+  retain: 0
+  concurrency: 2
