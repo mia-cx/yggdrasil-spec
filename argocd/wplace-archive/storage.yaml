@@ -1,3 +1,76 @@
+## The Eralyon backfill reads the archive's weekly snapshots, which the downloads disk seeds
+## over torrent (<name>/<name>.db), read-only.
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: eralyon-archive-nfs
+spec:
+  capacity:
+    storage: 4Ti
+  accessModes: [ReadOnlyMany]
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  nfs:
+    server: 10.0.1.9
+    path: /mnt/downloads
+    readOnly: true
+  mountOptions:
+    - nfsvers=4.2
+    - hard
+    - timeo=600
+    - retrans=3
+    - rsize=1048576
+    - wsize=1048576
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: eralyon-archive
+  namespace: wplace-archive
+spec:
+  accessModes: [ReadOnlyMany]
+  storageClassName: ""
+  volumeName: eralyon-archive-nfs
+  resources:
+    requests:
+      storage: 4Ti
+---
+## The backfill's own timelapse directory (each page's last segment, kept to resume), on the
+## downloads disk beside the old merge state.
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: eralyon-work-nfs
+spec:
+  capacity:
+    storage: 500Gi
+  accessModes: [ReadWriteOnce]
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  nfs:
+    server: 10.0.1.9
+    path: /mnt/downloads/wplace/eralyon
+  mountOptions:
+    - nfsvers=4.2
+    - hard
+    - timeo=600
+    - retrans=3
+    - rsize=1048576
+    - wsize=1048576
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: eralyon-work
+  namespace: wplace-archive
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: ""
+  volumeName: eralyon-work-nfs
+  resources:
+    requests:
+      storage: 500Gi
+---
 ## wpa-merge's state on the HDD pool (NFS): its own timelapse directory, which only grows.
 ## The shards' many small files live on their Longhorn volumes instead (see values.yaml).
 apiVersion: v1
