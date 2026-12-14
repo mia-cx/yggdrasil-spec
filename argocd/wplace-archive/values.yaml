@@ -1,7 +1,7 @@
 ## Values for the wplace-archive chart (mia-cx/Caelestis tools/wplace-archive/chart, at the
 ## revision pinned in argocd/_apps/wplace-archive.yaml).
 image:
-  digest: sha256:9c909cbcb16bcb20b6c7bac0afb5797c45eff441b7da8196290463b2714a0bc1
+  digest: sha256:c7c9745cb9a47ca0a087f4cb651f109e31098f229876136f1c3672a4a560882f
 
 # The encoder mounts every shard's volume, so the shards and the encoder all run on the node
 # holding the longhorn-nvme volumes.
@@ -18,9 +18,9 @@ archive:
 
 publish:
   endpoint: https://492214885e7a580ccc1d141dfdb4dc5f.r2.cloudflarestorage.com
-  # The archiver refuses anything under 1h until Caelestis allows 15m; an encode round
-  # takes about 15 s every 5 minutes.
-  every: 1h
+  # Nearly live: an encode round takes about 15 s every 5 minutes, and a publish's few
+  # PUTs (about 3,000 a month) stay inside R2's free operations.
+  every: 15m
   # A batch stages its mip keyframes lossless until it ends. A 250,000-revision batch of
   # shard-0's snapshot staged over 32 GB and filled its 60Gi volume.
   maxRevisions: 25000
