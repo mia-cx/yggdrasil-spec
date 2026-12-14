@@ -42,10 +42,11 @@ encoder:
 # the downloads disk, with its working state on NVMe (storage.yaml).
 backfill:
   enabled: true
-  # Beside its NVMe work volume on hydra-olympus-1, which has the spare cores.
+  # Beside its NVMe work volume on hydra-olympus-1. Its cores sit mostly idle but are
+  # mostly reserved by other pods' requests, so the backfill asks for one and uses the rest.
   threads: 10
   resources:
-    requests: { cpu: '4', memory: 2Gi }
+    requests: { cpu: '1', memory: 2Gi }
     limits: { memory: 8Gi }
   archiveClaim: eralyon-archive
   workClaim: eralyon-work-nvme
