@@ -4,22 +4,24 @@ title: Antheia retirement
 
 # Antheia retirement
 
-Antheia (Supermicro X8STi, Xeon X5650, 10.0.1.8) is retired. Its five data drives move into Athena unchanged, and the storage LXC that serves them moves with its identity, so every NFS client keeps working without a config change. The rest of Antheia is a second K3s node (`hydra-olympus-2`), which leaves the cluster.
+Antheia (Supermicro X8STi, Xeon X5650, 10.0.1.8) is retired. Its five data drives move into Athena unchanged, its boot SSD moves too as spare storage, and the storage LXC that serves them moves with its identity, so every NFS client keeps working without a config change. The rest of Antheia is a second K3s node (`hydra-olympus-2`), which leaves the cluster.
 
 The reason is power. Antheia has no power sensors; its draw is estimated at roughly 150 W at the wall, of which about 25 W is the drives that keep running in Athena.
 
 ## What moves
 
-| Drive                    | Serial     | Filesystem UUID                        | Mount point      |
-| ------------------------ | ---------- | -------------------------------------- | ---------------- |
-| WD80EDAZ 8 TB            | `VGH550TG` | `4094f7cd-c359-450b-87fe-15bc337f1bf7` | `/mnt/sda1`      |
-| WD80EDAZ 8 TB            | `VGGWSKXG` | `22aab265-0492-40f2-9590-d344c2c28fda` | `/mnt/sdb1`      |
-| WD80EDAZ 8 TB            | `VGH4WU1G` | `c0bb08f3-a6c7-4a6c-8499-25da735d111c` | `/mnt/sdc1`      |
-| WD80EDAZ 8 TB            | `VGGWUULG` | `4892b114-5eeb-40d6-b01d-b8aa0d25991d` | `/mnt/sdd1`      |
-| ST4000DM004 4 TB (SMR)   | `ZFN0WK44` | `39c4a4ee-8905-4d89-8953-3d470e27585d` | `/mnt/downloads` |
-| Kingston 120 GB boot SSD | stays      |                                        |                  |
+| Drive                     | Serial             | Filesystem UUID                        | Mount point      |
+| ------------------------- | ------------------ | -------------------------------------- | ---------------- |
+| WD80EDAZ 8 TB             | `VGH550TG`         | `4094f7cd-c359-450b-87fe-15bc337f1bf7` | `/mnt/sda1`      |
+| WD80EDAZ 8 TB             | `VGGWSKXG`         | `22aab265-0492-40f2-9590-d344c2c28fda` | `/mnt/sdb1`      |
+| WD80EDAZ 8 TB             | `VGH4WU1G`         | `c0bb08f3-a6c7-4a6c-8499-25da735d111c` | `/mnt/sdc1`      |
+| WD80EDAZ 8 TB             | `VGGWUULG`         | `4892b114-5eeb-40d6-b01d-b8aa0d25991d` | `/mnt/sdd1`      |
+| ST4000DM004 4 TB (SMR)    | `ZFN0WK44`         | `39c4a4ee-8905-4d89-8953-3d470e27585d` | `/mnt/downloads` |
+| Kingston UV400 120 GB SSD | `50026B776A06A590` | wiped on Athena                        | `/mnt/ssd`       |
 
-The boot SSD (ZFS `rpool`) holds Proxmox, the disks of VMs 1010 and 1012, LXC 1009's root filesystem and an October backup of it. Nothing on it is needed once LXC 1009 has moved: VM 1010 leaves the cluster, VM 1012 was never installed, and Athena already has the ISOs and templates. Before the window, copy `/root` to `/mnt/nvme/backups/antheia-root` on Athena; it holds a dotfiles checkout with uncommitted edits and the October IPMI event log. The SSD then stays in Antheia as a cold spare.
+Athena's ProArt X670E-Creator WIFI has four SATA ports, so the other two drives need an ASM1166 SATA controller. Either the PCIe card in the second CPU x16 slot (the idle 3070 drops to x8) or the M.2 version in the free CPU M.2 slot works; the Kingston NVMe holds the other CPU slot and the Samsung NVMe a chipset slot. Six SATA power connectors are needed too.
+
+The SSD is Antheia's boot drive (ZFS `rpool`): Proxmox, the disks of VMs 1010 and 1012, LXC 1009's root filesystem and an October backup of it. Nothing on it is needed once LXC 1009 has moved: VM 1010 leaves the cluster, VM 1012 was never installed, and Athena already has the ISOs and templates. Before the window, copy `/root` to `/mnt/nvme/backups/antheia-root` on Athena; it holds a dotfiles checkout with uncommitted edits and the October IPMI event log. The SSD is wiped on Athena after the move. Until then it is harmless there: Athena has no ZFS cache file and `zfs-import-scan` is disabled, so `rpool` is not imported, and its UEFI boot order names its own Proxmox partition first.
 
 All five data drives are plain ext4 with no RAID. LXC 1009 `mnemosyne-antheia-olympus` (10.0.1.9) bind-mounts them at the same paths, pools the four WD drives with mergerfs at `/mnt/media`, and exports `/mnt/media` and `/mnt/downloads` over NFS and `/mnt/media` over SMB. The NFS clients are `media-nfs-pvc`, `downloads-nfs-pvc`, `eralyon-archive` and `wplace-archive`.
 
