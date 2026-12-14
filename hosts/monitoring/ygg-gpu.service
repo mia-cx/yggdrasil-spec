@@ -1,0 +1,12 @@
+[Unit]
+Description=RTX board power and temperature for Prometheus
+
+[Service]
+WorkingDirectory=%h/.local/share/ygg-monitor
+ExecStart=/bin/bash gpu.sh
+Restart=always
+RestartSec=10
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=default.target

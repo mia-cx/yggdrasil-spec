@@ -1,0 +1,12 @@
+[Unit]
+Description=Prometheus guest metrics
+
+[Service]
+WorkingDirectory=%h/.local/share/ygg-monitor
+ExecStart=%h/.local/share/ygg-monitor/node_exporter --web.listen-address=10.0.3.2:9100 --web.config.file=web.yaml --no-collector.rapl --collector.textfile.directory=metrics
+Restart=always
+RestartSec=10
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=default.target
