@@ -1,0 +1,129 @@
+{
+  "uid": "ygg-homelab",
+  "title": "Homelab",
+  "schemaVersion": 40,
+  "editable": false,
+  "timezone": "browser",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "refresh": "30s",
+  "graphTooltip": 1,
+  "links": [
+    {
+      "type": "link",
+      "title": "Power",
+      "url": "/d/ygg-power/power",
+      "keepTime": true
+    },
+    {
+      "type": "link",
+      "title": "Workloads",
+      "url": "/d/ygg-workloads/workloads",
+      "keepTime": true
+    }
+  ],
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Servers online",
+      "gridPos": {"x":0,"y":0,"w":6,"h":4},
+      "datasource": {"type":"prometheus","uid":"prometheus"},
+      "targets": [{"refId":"A","expr":"sum(up{host=~\"Athena|Antheia\"})","legendFormat":"Servers","instant":true,"range":false}],
+      "fieldConfig": {"defaults":{"unit":"none","min":0,"decimals":0,"color":{"mode":"fixed","fixedColor":"#68D7BB"}},"overrides":[]},
+      "options": {"reduceOptions":{"calcs":["lastNotNull"],"values":false,"fields":""},"orientation":"horizontal","textMode":"value","graphMode":"none","colorMode":"value","justifyMode":"center"}
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Running pods",
+      "gridPos": {"x":6,"y":0,"w":6,"h":4},
+      "datasource": {"type":"prometheus","uid":"prometheus"},
+      "targets": [{"refId":"A","expr":"sum(kubelet_running_pods)","legendFormat":"Pods","instant":true,"range":false}],
+      "fieldConfig": {"defaults":{"unit":"none","min":0,"decimals":0,"color":{"mode":"fixed","fixedColor":"#53C7E9"}},"overrides":[]},
+      "options": {"reduceOptions":{"calcs":["lastNotNull"],"values":false,"fields":""},"orientation":"horizontal","textMode":"value","graphMode":"none","colorMode":"value","justifyMode":"center"}
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Healthy apps",
+      "gridPos": {"x":12,"y":0,"w":6,"h":4},
+      "datasource": {"type":"prometheus","uid":"prometheus"},
+      "targets": [{"refId":"A","expr":"100 * sum(argocd_app_info{health_status=\"Healthy\"}) / sum(argocd_app_info)","legendFormat":"Healthy","instant":true,"range":false}],
+      "fieldConfig": {"defaults":{"unit":"percent","min":0,"decimals":1,"color":{"mode":"fixed","fixedColor":"#68D7BB"}},"overrides":[]},
+      "options": {"reduceOptions":{"calcs":["lastNotNull"],"values":false,"fields":""},"orientation":"horizontal","textMode":"value","graphMode":"none","colorMode":"value","justifyMode":"center"}
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Athena CPU power",
+      "gridPos": {"x":18,"y":0,"w":6,"h":4},
+      "datasource": {"type":"prometheus","uid":"prometheus"},
+      "targets": [{"refId":"A","expr":"rate(homelab_cpu_package_joules_total[$__rate_interval]) and on(host) (time() - node_textfile_mtime_seconds{file=\"/run/ygg-power/cpu.prom\"} < 45)","legendFormat":"CPU","instant":true,"range":false}],
+      "fieldConfig": {"defaults":{"unit":"watt","min":0,"decimals":1,"color":{"mode":"fixed","fixedColor":"#FFB357"}},"overrides":[]},
+      "options": {"reduceOptions":{"calcs":["lastNotNull"],"values":false,"fields":""},"orientation":"horizontal","textMode":"value","graphMode":"none","colorMode":"value","justifyMode":"center"}
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "CPU usage",
+      "gridPos": {"x":0,"y":4,"w":12,"h":9},
+      "datasource": {"type":"prometheus","uid":"prometheus"},
+      "targets": [{"refId":"A","expr":"100 * (1 - avg by (host) (rate(node_cpu_seconds_total{mode=\"idle\",host=~\"Athena|Antheia\"}[$__rate_interval])))","legendFormat":"{{host}}","instant":false,"range":true}],
+      "fieldConfig": {"defaults":{"unit":"percent","min":0,"max":100,"color":{"mode":"palette-classic"},"custom":{"lineWidth":2,"fillOpacity":13,"gradientMode":"opacity","showPoints":"never"}},"overrides":[{"matcher":{"id":"byName","options":"Athena"},"properties":[{"id":"color","value":{"mode":"fixed","fixedColor":"#68D7BB"}}]},{"matcher":{"id":"byName","options":"Antheia"},"properties":[{"id":"color","value":{"mode":"fixed","fixedColor":"#B59CFF"}}]}]},
+      "options": {"legend":{"displayMode":"table","placement":"bottom","calcs":["lastNotNull","max"]},"tooltip":{"mode":"multi","sort":"desc"}}
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Memory usage",
+      "gridPos": {"x":12,"y":4,"w":12,"h":9},
+      "datasource": {"type":"prometheus","uid":"prometheus"},
+      "targets": [{"refId":"A","expr":"100 * (1 - node_memory_MemAvailable_bytes{host=~\"Athena|Antheia\"} / node_memory_MemTotal_bytes)","legendFormat":"{{host}}","instant":false,"range":true}],
+      "fieldConfig": {"defaults":{"unit":"percent","min":0,"max":100,"color":{"mode":"palette-classic"},"custom":{"lineWidth":2,"fillOpacity":13,"gradientMode":"opacity","showPoints":"never"}},"overrides":[{"matcher":{"id":"byName","options":"Athena"},"properties":[{"id":"color","value":{"mode":"fixed","fixedColor":"#68D7BB"}}]},{"matcher":{"id":"byName","options":"Antheia"},"properties":[{"id":"color","value":{"mode":"fixed","fixedColor":"#B59CFF"}}]}]},
+      "options": {"legend":{"displayMode":"table","placement":"bottom","calcs":["lastNotNull","max"]},"tooltip":{"mode":"multi","sort":"desc"}}
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Hottest CPU sensor",
+      "gridPos": {"x":0,"y":13,"w":12,"h":9},
+      "datasource": {"type":"prometheus","uid":"prometheus"},
+      "targets": [{"refId":"A","expr":"max by (host) (node_hwmon_temp_celsius * on(host, chip) group_left() node_hwmon_chip_names{chip_name=~\"coretemp|k10temp\"})","legendFormat":"{{host}}","instant":false,"range":true}],
+      "fieldConfig": {"defaults":{"unit":"celsius","min":0,"color":{"mode":"palette-classic"},"custom":{"lineWidth":2,"fillOpacity":13,"gradientMode":"opacity","showPoints":"never"}},"overrides":[{"matcher":{"id":"byName","options":"Athena"},"properties":[{"id":"color","value":{"mode":"fixed","fixedColor":"#68D7BB"}}]},{"matcher":{"id":"byName","options":"Antheia"},"properties":[{"id":"color","value":{"mode":"fixed","fixedColor":"#B59CFF"}}]}]},
+      "options": {"legend":{"displayMode":"table","placement":"bottom","calcs":["lastNotNull","max"]},"tooltip":{"mode":"multi","sort":"desc"}}
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Network traffic",
+      "gridPos": {"x":12,"y":13,"w":12,"h":9},
+      "datasource": {"type":"prometheus","uid":"prometheus"},
+      "targets": [{"refId":"A","expr":"sum by (host) (rate(node_network_receive_bytes_total{device=~\"nic[0-9]+|enp.*\",host=~\"Athena|Antheia\"}[$__rate_interval]))","legendFormat":"{{host}} · received","instant":false,"range":true},{"refId":"B","expr":"sum by (host) (rate(node_network_transmit_bytes_total{device=~\"nic[0-9]+|enp.*\",host=~\"Athena|Antheia\"}[$__rate_interval]))","legendFormat":"{{host}} · sent","instant":false,"range":true}],
+      "fieldConfig": {"defaults":{"unit":"Bps","min":0,"color":{"mode":"palette-classic"},"custom":{"lineWidth":2,"fillOpacity":13,"gradientMode":"opacity","showPoints":"never"}},"overrides":[]},
+      "options": {"legend":{"displayMode":"table","placement":"bottom","calcs":["lastNotNull","max"]},"tooltip":{"mode":"multi","sort":"desc"}}
+    },
+    {
+      "id": 9,
+      "type": "bargauge",
+      "title": "Disk space used",
+      "gridPos": {"x":0,"y":22,"w":12,"h":10},
+      "datasource": {"type":"prometheus","uid":"prometheus"},
+      "targets": [{"refId":"A","expr":"sort_desc(100 * (1 - node_filesystem_avail_bytes{host=~\"Athena|Antheia\",mountpoint=~\"/|/mnt/.*\",fstype=~\"ext4|zfs|xfs\"} / node_filesystem_size_bytes))","legendFormat":"{{host}}  {{mountpoint}}","instant":true,"range":false}],
+      "fieldConfig": {"defaults":{"unit":"percent","min":0,"max":100,"decimals":1,"color":{"mode":"thresholds"},"thresholds":{"mode":"absolute","steps":[{"color":"#68D7BB","value":null},{"color":"#FFB357","value":80},{"color":"#FF7387","value":95}]}},"overrides":[]},
+      "options": {"reduceOptions":{"calcs":["lastNotNull"],"values":false,"fields":""},"orientation":"horizontal","displayMode":"gradient","showUnfilled":true}
+    },
+    {
+      "id": 10,
+      "type": "bargauge",
+      "title": "Busiest namespaces",
+      "gridPos": {"x":12,"y":22,"w":12,"h":10},
+      "datasource": {"type":"prometheus","uid":"prometheus"},
+      "targets": [{"refId":"A","expr":"topk(8, sum by (namespace) (rate(pod_cpu_usage_seconds_total[$__rate_interval])))","legendFormat":"{{namespace}}","instant":true,"range":false}],
+      "fieldConfig": {"defaults":{"unit":"cores","min":0,"decimals":2,"color":{"mode":"fixed","fixedColor":"#53C7E9"}},"overrides":[]},
+      "options": {"reduceOptions":{"calcs":["lastNotNull"],"values":false,"fields":""},"orientation":"horizontal","displayMode":"gradient","showUnfilled":true}
+    }
+  ]
+}

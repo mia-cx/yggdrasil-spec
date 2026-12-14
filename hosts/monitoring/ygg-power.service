@@ -1,0 +1,16 @@
+[Unit]
+Description=Athena CPU package energy for Prometheus
+
+[Service]
+RuntimeDirectory=ygg-power
+ExecStart=/bin/bash /opt/ygg-monitor/rapl.sh
+Restart=always
+RestartSec=5
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target

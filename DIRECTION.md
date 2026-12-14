@@ -3,6 +3,12 @@
 Manage Mia's homelab infrastructure, K3s services and operational documentation
 through this repository. ArgoCD reconciles cluster applications from `main`.
 
+## Monitoring
+
+[Grafana](argocd/monitoring/README.md) provides NetBird-only views of both
+Proxmox servers, K3s workloads and power. Prometheus records Athena's CPU
+and GPU separately. Whole-server readings require outlet meters.
+
 ## Access direction
 
 Private services use isolated NetBird ingress with per-service network

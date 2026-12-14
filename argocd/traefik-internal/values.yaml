@@ -35,6 +35,7 @@ providers:
       - defriend
       - t3code
       - textile
+      - monitoring
     allowCrossNamespace: false
   kubernetesIngress:
     enabled: false
@@ -209,6 +210,12 @@ ports:
       respondingTimeouts:
         readTimeout: 0
         writeTimeout: 0
+
+  grafana:
+    port: 10029
+    expose:
+      default: false
+    protocol: TCP
 
 # Same HA shape as the public instance.
 deployment:

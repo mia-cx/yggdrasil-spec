@@ -1,0 +1,19 @@
+[Unit]
+Description=Prometheus host metrics
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=ygg-node
+WorkingDirectory=/opt/ygg-monitor
+EnvironmentFile=/opt/ygg-monitor/listen
+ExecStart=/opt/ygg-monitor/node_exporter --web.listen-address=${LISTEN} --web.config.file=web.yaml --no-collector.rapl $POWER
+Restart=always
+RestartSec=10
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=read-only
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,23 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: monitoring
+resources:
+  - networkpolicy.yaml
+  - prometheus.yaml
+  - grafana-networkpolicy.yaml
+  - grafana.yaml
+  - ingress.yaml
+configMapGenerator:
+  - name: prometheus
+    files:
+      - prometheus.yml
+  - name: grafana
+    files:
+      - grafana.ini
+      - datasource.yaml
+      - provider.yaml
+  - name: dashboards
+    files:
+      - homelab.json
+      - power.json
+      - workloads.json
