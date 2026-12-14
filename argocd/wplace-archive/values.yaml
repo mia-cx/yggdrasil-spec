@@ -18,9 +18,9 @@ archive:
 
 publish:
   endpoint: https://492214885e7a580ccc1d141dfdb4dc5f.r2.cloudflarestorage.com
-  # Nearly live: an encode round takes about 15 s every 5 minutes, and a publish's few
-  # PUTs (about 3,000 a month) stay inside R2's free operations.
-  every: 15m
+  # The archiver refuses anything under 1h until Caelestis allows 15m; an encode round
+  # takes about 15 s every 5 minutes.
+  every: 1h
   # A batch stages its mip keyframes lossless until it ends. A 250,000-revision batch of
   # shard-0's snapshot staged over 32 GB and filled its 60Gi volume.
   maxRevisions: 25000
