@@ -110,8 +110,19 @@ Media, downloads and the Eralyon backfill stall from step 1 until LXC 1009 is ba
 
    This step comes before Athena's reboot; otherwise Athena boots without quorum and starts no guests.
 
-4. Power Athena off, move the five drives over, and power it back on. Order does not matter; mounts go by UUID.
+4. Power Athena off, fit the SATA controller, move the six drives over, and power it back on. Port order does not matter; mounts go by UUID.
 5. Check on Athena: `findmnt /mnt/sda1 /mnt/sdb1 /mnt/sdc1 /mnt/sdd1 /mnt/downloads`, `pct status 1009` (it starts first, at `startup: order=1`), and `showmount -e 10.0.1.9`. In Kubernetes, the media pods and the backfill Job resume on their own.
+6. Wipe the SSD and add it as Proxmox storage. Select it by serial so no other disk can be hit:
+
+   ```sh
+   ssd=/dev/disk/by-id/ata-KINGSTON_SUV400S37120G_50026B776A06A590
+   wipefs -a "$ssd"* && sgdisk --zap-all "$ssd"
+   sgdisk -n1:0:0 "$ssd" && udevadm settle && mkfs.ext4 -L ssd "$ssd-part1"
+   mkdir -p /mnt/ssd
+   echo 'LABEL=ssd /mnt/ssd ext4 defaults,noatime,nofail,x-systemd.device-timeout=10s 0 2' >> /etc/fstab
+   systemctl daemon-reload && mount /mnt/ssd
+   pvesm add dir ssd --path /mnt/ssd --content iso,vztmpl,backup,snippets
+   ```
 
 ## After
 
