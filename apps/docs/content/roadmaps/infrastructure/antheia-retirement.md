@@ -19,7 +19,9 @@ The reason is power. Antheia has no power sensors; its draw is estimated at roug
 | ST4000DM004 4 TB (SMR)   | `ZFN0WK44` | `39c4a4ee-8905-4d89-8953-3d470e27585d` | `/mnt/downloads` |
 | Kingston 120 GB boot SSD | stays      |                                        |                  |
 
-All five are plain ext4 with no RAID. LXC 1009 `mnemosyne-antheia-olympus` (10.0.1.9) bind-mounts them at the same paths, pools the four WD drives with mergerfs at `/mnt/media`, and exports `/mnt/media` and `/mnt/downloads` over NFS and `/mnt/media` over SMB. The NFS clients are `media-nfs-pvc`, `downloads-nfs-pvc`, `eralyon-archive` and `wplace-archive`.
+The boot SSD (ZFS `rpool`) holds Proxmox, the disks of VMs 1010 and 1012, LXC 1009's root filesystem and an October backup of it. Nothing on it is needed once LXC 1009 has moved: VM 1010 leaves the cluster, VM 1012 was never installed, and Athena already has the ISOs and templates. Before the window, copy `/root` to `/mnt/nvme/backups/antheia-root` on Athena; it holds a dotfiles checkout with uncommitted edits and the October IPMI event log. The SSD then stays in Antheia as a cold spare.
+
+All five data drives are plain ext4 with no RAID. LXC 1009 `mnemosyne-antheia-olympus` (10.0.1.9) bind-mounts them at the same paths, pools the four WD drives with mergerfs at `/mnt/media`, and exports `/mnt/media` and `/mnt/downloads` over NFS and `/mnt/media` over SMB. The NFS clients are `media-nfs-pvc`, `downloads-nfs-pvc`, `eralyon-archive` and `wplace-archive`.
 
 Athena mounts each drive by UUID at the same path, and LXC 1009 keeps its ID, MAC and IP. Nothing in Kubernetes or Git that points at 10.0.1.9 changes.
 
