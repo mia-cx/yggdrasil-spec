@@ -33,3 +33,9 @@ Claude and Codex provider sign-ins work. Hephaestus has a dedicated primary
 NetBird machine identity scoped to CPA, independent of its Repair client.
 Its `claude-cpa` and `codex-cpa` launchers pass real provider requests while
 preserving the ordinary client commands and host DNS/gateway.
+
+## Hardware
+
+Athena is the only Proxmox host. Antheia is retired to save power: its data
+drives move into Athena with the storage LXC that serves them, and its K3s node
+leaves the cluster, per the [retirement runbook](apps/docs/content/roadmaps/infrastructure/antheia-retirement.md).
