@@ -1,0 +1,55 @@
+global:
+  scrape_interval: 30s
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: [localhost:9090]
+
+  - job_name: host
+    scrape_interval: 15s
+    scheme: https
+    tls_config:
+      ca_file: /tls/servers.crt
+      cert_file: /tls/client.crt
+      key_file: /tls/client.key
+    static_configs:
+      - targets: ["10.0.1.1:9100"]
+        labels: { host: Athena }
+      - targets: ["10.0.1.8:9100"]
+        labels: { host: Antheia }
+      - targets: ["10.0.3.2:9100"]
+        labels: { host: Hephaestus }
+
+  - job_name: kubelet
+    scheme: https
+    tls_config: &k3s
+      ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+    authorization: &token
+      credentials_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+    static_configs: &nodes
+      - targets: ["10.0.1.3:10250"]
+        labels: { node: hydra-olympus-1 }
+      - targets: ["10.0.1.10:10250"]
+        labels: { node: hydra-olympus-2 }
+    metric_relabel_configs:
+      - source_labels: [__name__]
+        regex: kubelet_volume_stats_.*|kubelet_running_pods|kubelet_running_containers
+        action: keep
+
+  - job_name: workloads
+    scheme: https
+    metrics_path: /metrics/resource
+    # Kubelet timestamps its own samples. Drop terminated pods on the next scrape.
+    track_timestamps_staleness: true
+    tls_config: *k3s
+    authorization: *token
+    static_configs: *nodes
+
+  - job_name: argocd
+    static_configs:
+      - targets: ["argocd-metrics.argocd.svc:8082"]
+    metric_relabel_configs:
+      - source_labels: [__name__]
+        regex: argocd_app_.*
+        action: keep

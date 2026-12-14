@@ -1,0 +1,119 @@
+{
+  "uid": "ygg-power",
+  "title": "Power",
+  "schemaVersion": 40,
+  "editable": false,
+  "timezone": "browser",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "refresh": "30s",
+  "graphTooltip": 1,
+  "links": [
+    {
+      "type": "link",
+      "title": "Homelab",
+      "url": "/d/ygg-homelab/homelab",
+      "keepTime": true
+    },
+    {
+      "type": "link",
+      "title": "Workloads",
+      "url": "/d/ygg-workloads/workloads",
+      "keepTime": true
+    }
+  ],
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Athena · CPU package",
+      "gridPos": {"x":0,"y":0,"w":6,"h":4},
+      "datasource": {"type":"prometheus","uid":"prometheus"},
+      "targets": [{"refId":"A","expr":"rate(homelab_cpu_package_joules_total[$__rate_interval]) and on(host) (time() - node_textfile_mtime_seconds{file=\"/run/ygg-power/cpu.prom\"} < 45)","legendFormat":"CPU package","instant":true,"range":false}],
+      "fieldConfig": {"defaults":{"unit":"watt","min":0,"decimals":1,"color":{"mode":"fixed","fixedColor":"#FFB357"}},"overrides":[]},
+      "options": {"reduceOptions":{"calcs":["lastNotNull"],"values":false,"fields":""},"orientation":"horizontal","textMode":"value","graphMode":"none","colorMode":"value","justifyMode":"center"}
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Athena · RTX 3070",
+      "gridPos": {"x":6,"y":0,"w":6,"h":4},
+      "datasource": {"type":"prometheus","uid":"prometheus"},
+      "targets": [{"refId":"A","expr":"homelab_gpu_power_watts and on(host) (time() - node_textfile_mtime_seconds{file=\"metrics/gpu.prom\"} < 45)","legendFormat":"RTX 3070","instant":true,"range":false}],
+      "fieldConfig": {"defaults":{"unit":"watt","min":0,"decimals":1,"color":{"mode":"fixed","fixedColor":"#53C7E9"}},"overrides":[]},
+      "options": {"reduceOptions":{"calcs":["lastNotNull"],"values":false,"fields":""},"orientation":"horizontal","textMode":"value","graphMode":"none","colorMode":"value","justifyMode":"center"}
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Athena · wall",
+      "gridPos": {"x":12,"y":0,"w":6,"h":4},
+      "datasource": {"type":"prometheus","uid":"prometheus"},
+      "targets": [{"refId":"A","expr":"homelab_wall_power_watts{host=\"Athena\"}","legendFormat":"Athena","instant":true,"range":false}],
+      "fieldConfig": {"defaults":{"unit":"watt","min":0,"noValue":"No reading","decimals":1,"color":{"mode":"fixed","fixedColor":"#68D7BB"}},"overrides":[]},
+      "options": {"reduceOptions":{"calcs":["lastNotNull"],"values":false,"fields":""},"orientation":"horizontal","textMode":"value","graphMode":"none","colorMode":"value","justifyMode":"center","text":{"valueSize":28}}
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Antheia · wall",
+      "gridPos": {"x":18,"y":0,"w":6,"h":4},
+      "datasource": {"type":"prometheus","uid":"prometheus"},
+      "targets": [{"refId":"A","expr":"homelab_wall_power_watts{host=\"Antheia\"}","legendFormat":"Antheia","instant":true,"range":false}],
+      "fieldConfig": {"defaults":{"unit":"watt","min":0,"noValue":"No reading","decimals":1,"color":{"mode":"fixed","fixedColor":"#B59CFF"}},"overrides":[]},
+      "options": {"reduceOptions":{"calcs":["lastNotNull"],"values":false,"fields":""},"orientation":"horizontal","textMode":"value","graphMode":"none","colorMode":"value","justifyMode":"center","text":{"valueSize":28}}
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Power draw",
+      "gridPos": {"x":0,"y":4,"w":24,"h":11},
+      "datasource": {"type":"prometheus","uid":"prometheus"},
+      "targets": [{"refId":"A","expr":"rate(homelab_cpu_package_joules_total[$__rate_interval]) and on(host) (time() - node_textfile_mtime_seconds{file=\"/run/ygg-power/cpu.prom\"} < 45)","legendFormat":"CPU package","instant":false,"range":true},{"refId":"B","expr":"homelab_gpu_power_watts and on(host) (time() - node_textfile_mtime_seconds{file=\"metrics/gpu.prom\"} < 45)","legendFormat":"RTX 3070","instant":false,"range":true},{"refId":"C","expr":"homelab_wall_power_watts{host=\"Athena\"}","legendFormat":"Athena · wall","instant":false,"range":true},{"refId":"D","expr":"homelab_wall_power_watts{host=\"Antheia\"}","legendFormat":"Antheia · wall","instant":false,"range":true}],
+      "fieldConfig": {"defaults":{"unit":"watt","min":0,"color":{"mode":"palette-classic"},"custom":{"lineWidth":2,"fillOpacity":23,"gradientMode":"opacity","showPoints":"never"}},"overrides":[{"matcher":{"id":"byName","options":"CPU package"},"properties":[{"id":"color","value":{"mode":"fixed","fixedColor":"#FFB357"}}]},{"matcher":{"id":"byName","options":"RTX 3070"},"properties":[{"id":"color","value":{"mode":"fixed","fixedColor":"#53C7E9"}}]},{"matcher":{"id":"byName","options":"Athena · wall"},"properties":[{"id":"color","value":{"mode":"fixed","fixedColor":"#68D7BB"}}]},{"matcher":{"id":"byName","options":"Antheia · wall"},"properties":[{"id":"color","value":{"mode":"fixed","fixedColor":"#B59CFF"}}]}]},
+      "options": {"legend":{"displayMode":"table","placement":"bottom","calcs":["lastNotNull","mean","max"]},"tooltip":{"mode":"multi","sort":"desc"}}
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Athena · utilization",
+      "gridPos": {"x":0,"y":15,"w":12,"h":9},
+      "datasource": {"type":"prometheus","uid":"prometheus"},
+      "targets": [{"refId":"A","expr":"100 * (1 - avg by (host) (rate(node_cpu_seconds_total{mode=\"idle\",host=~\"Athena\"}[$__rate_interval])))","legendFormat":"CPU package","instant":false,"range":true},{"refId":"B","expr":"homelab_gpu_utilization_percent and on(host) (time() - node_textfile_mtime_seconds{file=\"metrics/gpu.prom\"} < 45)","legendFormat":"RTX 3070","instant":false,"range":true}],
+      "fieldConfig": {"defaults":{"unit":"percent","min":0,"max":100,"color":{"mode":"palette-classic"},"custom":{"lineWidth":2,"fillOpacity":13,"gradientMode":"opacity","showPoints":"never"}},"overrides":[{"matcher":{"id":"byName","options":"CPU package"},"properties":[{"id":"color","value":{"mode":"fixed","fixedColor":"#FFB357"}}]},{"matcher":{"id":"byName","options":"RTX 3070"},"properties":[{"id":"color","value":{"mode":"fixed","fixedColor":"#53C7E9"}}]}]},
+      "options": {"legend":{"displayMode":"table","placement":"bottom","calcs":["lastNotNull","max"]},"tooltip":{"mode":"multi","sort":"desc"}}
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Athena · temperature",
+      "gridPos": {"x":12,"y":15,"w":12,"h":9},
+      "datasource": {"type":"prometheus","uid":"prometheus"},
+      "targets": [{"refId":"A","expr":"max by (host) (node_hwmon_temp_celsius{host=\"Athena\"} * on(host, chip) group_left() node_hwmon_chip_names{chip_name=~\"coretemp|k10temp\"})","legendFormat":"CPU package","instant":false,"range":true},{"refId":"B","expr":"homelab_gpu_temperature_celsius and on(host) (time() - node_textfile_mtime_seconds{file=\"metrics/gpu.prom\"} < 45)","legendFormat":"RTX 3070","instant":false,"range":true}],
+      "fieldConfig": {"defaults":{"unit":"celsius","min":0,"color":{"mode":"palette-classic"},"custom":{"lineWidth":2,"fillOpacity":13,"gradientMode":"opacity","showPoints":"never"}},"overrides":[{"matcher":{"id":"byName","options":"CPU package"},"properties":[{"id":"color","value":{"mode":"fixed","fixedColor":"#FFB357"}}]},{"matcher":{"id":"byName","options":"RTX 3070"},"properties":[{"id":"color","value":{"mode":"fixed","fixedColor":"#53C7E9"}}]}]},
+      "options": {"legend":{"displayMode":"table","placement":"bottom","calcs":["lastNotNull","max"]},"tooltip":{"mode":"multi","sort":"desc"}}
+    },
+    {
+      "id": 8,
+      "type": "stat",
+      "title": "CPU energy in range",
+      "gridPos": {"x":0,"y":24,"w":8,"h":4},
+      "datasource": {"type":"prometheus","uid":"prometheus"},
+      "targets": [{"refId":"A","expr":"increase(homelab_cpu_package_joules_total[$__range]) / 3600","legendFormat":"CPU","instant":true,"range":false}],
+      "fieldConfig": {"defaults":{"unit":"watth","min":0,"decimals":2,"color":{"mode":"fixed","fixedColor":"#FFB357"}},"overrides":[]},
+      "options": {"reduceOptions":{"calcs":["lastNotNull"],"values":false,"fields":""},"orientation":"horizontal","textMode":"value","graphMode":"none","colorMode":"value","justifyMode":"center"}
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "CPU energy per minute",
+      "gridPos": {"x":8,"y":24,"w":16,"h":6},
+      "datasource": {"type":"prometheus","uid":"prometheus"},
+      "targets": [{"refId":"A","expr":"increase(homelab_cpu_package_joules_total[1m]) / 3600","legendFormat":"CPU","instant":false,"range":true}],
+      "fieldConfig": {"defaults":{"unit":"watth","min":0,"color":{"mode":"fixed","fixedColor":"#FFB357"},"custom":{"lineWidth":2,"fillOpacity":75,"gradientMode":"opacity","showPoints":"never","drawStyle":"bars"}},"overrides":[]},
+      "options": {"legend":{"showLegend":false},"tooltip":{"mode":"multi","sort":"desc"}}
+    }
+  ]
+}
