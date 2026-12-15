@@ -17,6 +17,9 @@ oauth:
   auth-dir: /data/auths
 routing:
   session-affinity: true
+  native-harness:
+    claude: [claude]
+    antigravity: [gemini]
 requests:
   proxy-url: ""
 upstream:
