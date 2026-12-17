@@ -47,7 +47,7 @@ spec:
   storageClassName: longhorn-nvme
   resources:
     requests:
-      storage: 100Gi
+      storage: 160Gi
 ---
 ## wpa-merge's state on the HDD pool (NFS): its own timelapse directory, which only grows.
 ## The shards' many small files live on their Longhorn volumes instead (see values.yaml).
