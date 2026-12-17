@@ -42,8 +42,13 @@ Created through the Management API, like the canary's:
 
 - Policy `open-wearables`: source group `svc-open-wearables`, destination
   group `res-open-wearables`, TCP 443.
-- DNS zone `health.mia.cx`: distribution group `svc-open-wearables`, search
-  domain off, apex A record `health.mia.cx` → `10.43.0.129`.
+- Policy `hephaestus-open-wearables`: source group
+  `open-wearables-clients-hephaestus` (API-issued, Hephaestus only),
+  destination group `res-open-wearables`, TCP 443. Hephaestus is a setup-key
+  peer, so it can't join the JWT-issued `svc-open-wearables`.
+- DNS zone `health.mia.cx`: distribution groups `svc-open-wearables` and
+  `open-wearables-clients-hephaestus`, search domain off, apex A record
+  `health.mia.cx` → `10.43.0.129`.
 
 `svc-open-wearables` exists in NetBird only after a member signs in once
 (access groups are JWT-issued). Peers pick up the new DNS zone after

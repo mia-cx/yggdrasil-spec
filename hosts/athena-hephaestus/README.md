@@ -16,6 +16,10 @@ groups grant:
 
 - `cpa-clients-hephaestus`: policy `hephaestus-cpa`, unidirectional TCP 443 to
   `res-cliproxyapi` only.
+- `textile-clients-hephaestus`: policy `hephaestus-textile`, unidirectional
+  TCP 443 to `res-textile` only.
+- `open-wearables-clients-hephaestus`: policy `hephaestus-open-wearables`,
+  unidirectional TCP 443 to `res-open-wearables` only.
 - `t3-fleet`: policy `t3-fleet`, all traffic in both directions between fleet
   hosts (with Pegasus), for the T3 Code fleet.
 
