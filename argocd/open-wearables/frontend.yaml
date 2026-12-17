@@ -32,6 +32,10 @@ spec:
             # Read at runtime and injected into the page for the browser.
             - name: VITE_API_URL
               value: https://health.mia.cx
+            # The portal's server signs users in. In-cluster DNS sends
+            # health.mia.cx to the public Traefik, which has no route for it.
+            - name: API_URL
+              value: http://open-wearables-api:8000
           readinessProbe:
             tcpSocket:
               port: http
