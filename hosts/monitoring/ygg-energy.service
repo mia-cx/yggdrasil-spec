@@ -1,0 +1,18 @@
+[Unit]
+Description=Antheia hourly outlet energy from Tuya
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=ygg-energy
+NoNewPrivileges=yes
+LoadCredential=tuya:/etc/ygg-energy.json
+RuntimeDirectory=ygg-energy
+RuntimeDirectoryPreserve=yes
+ExecStart=/usr/bin/python3 /opt/ygg-wall/energy.py
+TimeoutStartSec=90
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+CapabilityBoundingSet=

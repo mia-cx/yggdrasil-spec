@@ -8,7 +8,9 @@ through this repository. ArgoCD reconciles cluster applications from `main`.
 [Grafana](argocd/monitoring/README.md) provides NetBird-only views of both
 Proxmox servers, K3s workloads and power. Prometheus records Athena's CPU
 and GPU separately. Antheia reports whole-server power from its Tuya
-outlet over the LAN. Athena still needs an outlet meter.
+outlet over the LAN. Grafana estimates energy from local samples and
+compares it separately with Tuya's completed hours when available.
+Athena still needs an outlet meter.
 
 ## Access direction
 

@@ -1,0 +1,10 @@
+[Unit]
+Description=Refresh Antheia's completed meter hours
+
+[Timer]
+OnBootSec=2min
+OnCalendar=*-*-* *:10:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target
