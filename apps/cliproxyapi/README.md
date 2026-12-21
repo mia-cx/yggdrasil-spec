@@ -1,16 +1,19 @@
 # CLIProxyAPI fork
 
 This image builds the deployed v8.0.77 release with additions from our fork,
-kept on its `yggdrasil/v8.0.77-key-policies` branch:
+kept on its `yggdrasil/v8.0.77-daybreak` branch:
 
 - [weekly reset recovery](https://github.com/mia-riezebos/CLIProxyAPI/compare/a5e8f69e56309e1ef6d6872e667da81fdfbce2ce...cfb19c18378d40bfa950af1436e2d7475145a44f)
 - [native-harness routing](https://github.com/mia-riezebos/CLIProxyAPI/compare/cfb19c18378d40bfa950af1436e2d7475145a44f...863d2959714989c6fdf1c75c39c8600fb82bb0df)
 - [Claude Opus 5.6](https://github.com/mia-riezebos/CLIProxyAPI/compare/863d2959714989c6fdf1c75c39c8600fb82bb0df...a8d75ab1b)
 - [key policies](https://github.com/mia-riezebos/CLIProxyAPI/compare/a8d75ab1b...48f6b3298780ab7acbf3617a2f6883a2a16fc1dc)
+- [Daybreak](https://github.com/mia-riezebos/CLIProxyAPI/compare/48f6b3298780ab7acbf3617a2f6883a2a16fc1dc...55ea0729869e3573e349905a1d7669c4a21e6562)
 
 It also ships our fork of the management panel,
-[`mia-riezebos/Cli-Proxy-API-Management-Center`](https://github.com/mia-riezebos/Cli-Proxy-API-Management-Center/tree/yggdrasil/key-policies),
-which adds editors for key policies and native-harness routing.
+[`mia-riezebos/Cli-Proxy-API-Management-Center`](https://github.com/mia-riezebos/Cli-Proxy-API-Management-Center/tree/yggdrasil/redesign).
+It regroups the console by task (Access, Upstream, Routing, Activity, System),
+adds search across every page and setting (Ctrl/⌘ K), and edits key policies,
+Daybreak access, the quota poll interval and native-harness routing.
 
 The Dockerfile pins both fork commits and archive checksums, replaces the
 binary in the same upstream runtime image, and builds the panel into
@@ -92,11 +95,32 @@ past a cap gets 429 until that window resets, so it can overshoot by up to one
 interval. Models or providers outside a key's lists get 403. Keys without a
 policy are unrestricted.
 
-Edit policies in the panel under **Config Panel → Client API Keys → Policy**,
-or with `PUT /v8/management/config/access/key-policies`.
+Edit policies in the panel under **Access → Client keys → Policy**, or with
+`PUT /v8/management/config/access/key-policies`.
 `GET /v8/management/key-quota` reports each pool's utilization and each key's
 consumption. CPA keeps its attribution ledger in `/data/key-quota.json`. See the
-[fork documentation](https://github.com/mia-riezebos/CLIProxyAPI/blob/48f6b3298780ab7acbf3617a2f6883a2a16fc1dc/docs/key-policies.md).
+[fork documentation](https://github.com/mia-riezebos/CLIProxyAPI/blob/55ea0729869e3573e349905a1d7669c4a21e6562/docs/key-policies.md).
+
+## Daybreak
+
+Codex's Daybreak mode (OpenAI's cyber access programs) works through CPA. Each
+poll also reads every Codex account's own model catalog, so CPA's catalog
+advertises Daybreak where an account is enrolled. A Daybreak request goes only
+to enrolled accounts; with none, CPA returns OpenAI's
+`403 access_program_not_enabled`. A key with a policy may use Daybreak only when
+its policy sets `daybreak: true` (**Allow Daybreak** in the policy editor);
+keys without a policy are unrestricted.
+
+Codex sends Daybreak selections only to providers that declare support, so the
+`cpa` provider needs this in `~/.codex/config.toml`:
+
+```toml
+[model_providers.cpa.capabilities]
+cyber_access_programs = true
+```
+
+See the
+[fork documentation](https://github.com/mia-riezebos/CLIProxyAPI/blob/55ea0729869e3573e349905a1d7669c4a21e6562/docs/daybreak.md).
 
 Keep future updates based on the selected upstream release, and retain its
 existing model catalog and provider behavior unless an upgrade is requested.
