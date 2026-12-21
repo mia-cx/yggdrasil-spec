@@ -6,7 +6,7 @@ kept on its `yggdrasil/v8.0.77-key-policies` branch:
 - [weekly reset recovery](https://github.com/mia-riezebos/CLIProxyAPI/compare/a5e8f69e56309e1ef6d6872e667da81fdfbce2ce...cfb19c18378d40bfa950af1436e2d7475145a44f)
 - [native-harness routing](https://github.com/mia-riezebos/CLIProxyAPI/compare/cfb19c18378d40bfa950af1436e2d7475145a44f...863d2959714989c6fdf1c75c39c8600fb82bb0df)
 - [Claude Opus 5.6](https://github.com/mia-riezebos/CLIProxyAPI/compare/863d2959714989c6fdf1c75c39c8600fb82bb0df...a8d75ab1b)
-- [key policies](https://github.com/mia-riezebos/CLIProxyAPI/compare/a8d75ab1b...6897e74e055fd5a7b4ee95f25466a10d0a5a786e)
+- [key policies](https://github.com/mia-riezebos/CLIProxyAPI/compare/a8d75ab1b...48f6b3298780ab7acbf3617a2f6883a2a16fc1dc)
 
 It also ships our fork of the management panel,
 [`mia-riezebos/Cli-Proxy-API-Management-Center`](https://github.com/mia-riezebos/Cli-Proxy-API-Management-Center/tree/yggdrasil/key-policies),
@@ -89,7 +89,7 @@ Edit policies in the panel under **Config Panel → Client API Keys → Policy**
 or with `PUT /v8/management/config/access/key-policies`.
 `GET /v8/management/key-quota` reports each pool's utilization and each key's
 consumption. CPA keeps its attribution ledger in `/data/key-quota.json`. See the
-[fork documentation](https://github.com/mia-riezebos/CLIProxyAPI/blob/6897e74e055fd5a7b4ee95f25466a10d0a5a786e/docs/key-policies.md).
+[fork documentation](https://github.com/mia-riezebos/CLIProxyAPI/blob/48f6b3298780ab7acbf3617a2f6883a2a16fc1dc/docs/key-policies.md).
 
 Keep future updates based on the selected upstream release, and retain its
 existing model catalog and provider behavior unless an upgrade is requested.
