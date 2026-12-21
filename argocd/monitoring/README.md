@@ -42,8 +42,9 @@ To enable hourly sync on Antheia:
 
 1. Link the plug to a Tuya Developer project with access to [hourly statistics](https://github.com/azerty9971/xtend_tuya/blob/main/docs/configure_energy_sensor_statistics.md). Confirm that `add_ele` supports hourly sums in kWh. The app's QR login alone provides device status.
 2. Put the device `id`, project `key`, `secret` and TinyTuya `region` in root-owned `/etc/ygg-energy.json` (mode `0600`). Keep these credentials separate from the LAN reader.
-3. Copy [energy.py](../../hosts/monitoring/energy.py) beside `wall.py` and install the `ygg-energy.service` and `ygg-energy.timer` units in `/etc/systemd/system/`. Run `systemctl daemon-reload` and `systemctl start ygg-energy.service`. Compare a completed hour in `/run/ygg-energy/energy.prom` with the app.
-4. Append `--collector.textfile.directory=/run/ygg-energy` to the existing `POWER` flags in `/opt/ygg-monitor/listen`. Restart `ygg-node` and run `systemctl enable --now ygg-energy.timer`.
+3. Create a dedicated account with `useradd --system --user-group --no-create-home --shell /usr/sbin/nologin ygg-energy`. A static user keeps the preserved metrics directory accessible to node_exporter after the reader exits.
+4. Copy [energy.py](../../hosts/monitoring/energy.py) beside `wall.py` and install the `ygg-energy.service` and `ygg-energy.timer` units in `/etc/systemd/system/`. Run `systemctl daemon-reload` and `systemctl start ygg-energy.service`. Compare a completed hour from `runuser -u ygg-node -- cat /run/ygg-energy/energy.prom` with the app.
+5. Append `--collector.textfile.directory=/run/ygg-energy` to the existing `POWER` flags in `/opt/ygg-monitor/listen`. Restart `ygg-node` and run `systemctl enable --now ygg-energy.timer`.
 
 The timer checks the last 24 completed hours at ten past each hour.
 For each hour end, Grafana looks forward 24 hours for the latest report

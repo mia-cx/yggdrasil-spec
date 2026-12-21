@@ -5,7 +5,8 @@ Wants=network-online.target
 
 [Service]
 Type=oneshot
-DynamicUser=yes
+User=ygg-energy
+NoNewPrivileges=yes
 LoadCredential=tuya:/etc/ygg-energy.json
 RuntimeDirectory=ygg-energy
 RuntimeDirectoryPreserve=yes
