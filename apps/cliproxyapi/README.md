@@ -1,14 +1,23 @@
 # CLIProxyAPI fork
 
-This image builds the deployed v8.0.77 release with two additions from our fork,
-kept on its `yggdrasil/v8.0.77-native-harness` branch:
+This image builds the deployed v8.0.77 release with additions from our fork,
+kept on its `yggdrasil/v8.0.77-key-policies` branch:
 
 - [weekly reset recovery](https://github.com/mia-riezebos/CLIProxyAPI/compare/a5e8f69e56309e1ef6d6872e667da81fdfbce2ce...cfb19c18378d40bfa950af1436e2d7475145a44f)
 - [native-harness routing](https://github.com/mia-riezebos/CLIProxyAPI/compare/cfb19c18378d40bfa950af1436e2d7475145a44f...863d2959714989c6fdf1c75c39c8600fb82bb0df)
+- [Claude Opus 5.6](https://github.com/mia-riezebos/CLIProxyAPI/compare/863d2959714989c6fdf1c75c39c8600fb82bb0df...a8d75ab1b)
+- [key policies](https://github.com/mia-riezebos/CLIProxyAPI/compare/a8d75ab1b...c715b59c4e26b85919516e4fec4f164914ab6e74)
 
-The Dockerfile pins the fork source commit and archive checksum, then replaces
-the binary in the same upstream runtime image. Auth-manager and config tests
-run during the build.
+It also ships our fork of the management panel,
+[`mia-riezebos/Cli-Proxy-API-Management-Center`](https://github.com/mia-riezebos/Cli-Proxy-API-Management-Center/tree/yggdrasil/key-policies),
+which adds editors for key policies and native-harness routing.
+
+The Dockerfile pins both fork commits and archive checksums, replaces the
+binary in the same upstream runtime image, and builds the panel into
+`/CLIProxyAPI/panel/management.html`. `MANAGEMENT_STATIC_PATH` points CPA at
+that file, so `/management.html` serves the panel from the image rather than the
+copy CPA once downloaded to `/data/static`. Auth-manager, config and key-quota
+tests run during the build.
 
 `.github/workflows/cliproxyapi.yaml` publishes an amd64 image tagged with this
 repository's full commit. Pin the resulting digest in
@@ -44,6 +53,36 @@ the image; it applies immediately and persists on CPA's volume.
 The check matches the API format, not the program, so any client speaking the
 Claude Messages API can still reach Claude models. See the
 [fork documentation](https://github.com/mia-riezebos/CLIProxyAPI/blob/863d2959714989c6fdf1c75c39c8600fb82bb0df/docs/native-harness.md).
+
+## Key policies
+
+`access.key-policies` gives a client key a name, the upstream providers and
+model globs it may use, and caps on its share of each subscription pool:
+
+```yaml
+access:
+  key-policies:
+    - key: sk-…
+      name: spacedouut
+      providers: [codex]
+      models: ["gpt-6.2-*"]
+      quota: { codex: { 5h: 50, weekly: 20 } }
+```
+
+A pool is a provider, or `antigravity/gemini` and `antigravity/claude-gpt` for
+Antigravity's two model groups. Windows are `5h`, `daily` or `weekly`, as the
+provider reports them. Every 5 minutes (`access.quota-poll-interval`) CPA reads
+each Claude, Codex, Antigravity and Devin account's usage endpoint and splits
+any rise across client keys by their token share since the last rise. A key
+past a cap gets 429 until that window resets, so it can overshoot by up to one
+interval. Models or providers outside a key's lists get 403. Keys without a
+policy are unrestricted.
+
+Edit policies in the panel under **Config Panel → Client API Keys → Policy**,
+or with `PUT /v8/management/config/access/key-policies`.
+`GET /v8/management/key-quota` reports each pool's utilization and each key's
+consumption. CPA keeps its attribution ledger in `/data/key-quota.json`. See the
+[fork documentation](https://github.com/mia-riezebos/CLIProxyAPI/blob/c715b59c4e26b85919516e4fec4f164914ab6e74/docs/key-policies.md).
 
 Keep future updates based on the selected upstream release, and retain its
 existing model catalog and provider behavior unless an upgrade is requested.
