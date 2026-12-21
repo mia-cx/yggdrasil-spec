@@ -7,7 +7,7 @@ kept on its `yggdrasil/v8.0.77-daybreak` branch:
 - [native-harness routing](https://github.com/mia-riezebos/CLIProxyAPI/compare/cfb19c18378d40bfa950af1436e2d7475145a44f...863d2959714989c6fdf1c75c39c8600fb82bb0df)
 - [Claude Opus 5.6](https://github.com/mia-riezebos/CLIProxyAPI/compare/863d2959714989c6fdf1c75c39c8600fb82bb0df...a8d75ab1b)
 - [key policies](https://github.com/mia-riezebos/CLIProxyAPI/compare/a8d75ab1b...48f6b3298780ab7acbf3617a2f6883a2a16fc1dc)
-- [Daybreak](https://github.com/mia-riezebos/CLIProxyAPI/compare/48f6b3298780ab7acbf3617a2f6883a2a16fc1dc...822723683eb17c494f25ad053f2059ebcaa4de1f)
+- [Daybreak](https://github.com/mia-riezebos/CLIProxyAPI/compare/48f6b3298780ab7acbf3617a2f6883a2a16fc1dc...7f5b7754f62e624e61a5647a4edaf94c8243dbc5)
 
 It also ships our fork of the management panel,
 [`mia-riezebos/Cli-Proxy-API-Management-Center`](https://github.com/mia-riezebos/Cli-Proxy-API-Management-Center/tree/yggdrasil/redesign).
@@ -99,7 +99,7 @@ Edit policies in the panel under **Access → Client keys → Policy**, or with
 `PUT /v8/management/config/access/key-policies`.
 `GET /v8/management/key-quota` reports each pool's utilization and each key's
 consumption. CPA keeps its attribution ledger in `/data/key-quota.json`. See the
-[fork documentation](https://github.com/mia-riezebos/CLIProxyAPI/blob/822723683eb17c494f25ad053f2059ebcaa4de1f/docs/key-policies.md).
+[fork documentation](https://github.com/mia-riezebos/CLIProxyAPI/blob/7f5b7754f62e624e61a5647a4edaf94c8243dbc5/docs/key-policies.md).
 
 ## Daybreak
 
@@ -120,7 +120,7 @@ cyber_access_programs = true
 ```
 
 See the
-[fork documentation](https://github.com/mia-riezebos/CLIProxyAPI/blob/822723683eb17c494f25ad053f2059ebcaa4de1f/docs/daybreak.md).
+[fork documentation](https://github.com/mia-riezebos/CLIProxyAPI/blob/7f5b7754f62e624e61a5647a4edaf94c8243dbc5/docs/daybreak.md).
 
 Keep future updates based on the selected upstream release, and retain its
 existing model catalog and provider behavior unless an upgrade is requested.
