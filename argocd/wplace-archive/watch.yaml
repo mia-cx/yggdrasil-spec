@@ -47,7 +47,7 @@ spec:
                 - -c
                 - >-
                   wget -qO /tmp/wplace-watch.mjs
-                  https://raw.githubusercontent.com/mia-cx/Caelestis/feb9127caed7c96df4c17433c1bb7529c59d6e0c/scripts/wplace-watch.mjs
+                  https://raw.githubusercontent.com/mia-cx/Caelestis/5e1113b1c74d0d7997ed53ff584a097347e0db2f/scripts/wplace-watch.mjs
                   && node /tmp/wplace-watch.mjs /state
               securityContext:
                 runAsNonRoot: true
