@@ -57,8 +57,8 @@ spec:
               readOnly: true
       containers:
         - name: proxy
-          # v8.0.77 plus weekly-only banked Codex reset recovery and native-harness routing.
-          image: ghcr.io/mia-cx/yggdrasil-cliproxyapi@sha256:8e9be82dd345d3eae55277f257c384520b1515e476d47551e4705202763d47f9
+          # v8.0.77 plus weekly-only banked Codex reset recovery, native-harness routing and Claude Opus 5.6.
+          image: ghcr.io/mia-cx/yggdrasil-cliproxyapi@sha256:cea4a698ed0ee200a86bee1be798d45c7a99676e6311b0c4e9d02a750f922549
           command: [/CLIProxyAPI/CLIProxyAPI]
           args: [--config, /data/config.yaml]
           workingDir: /data
