@@ -1,0 +1,81 @@
+## wplace-watch — sends a push notification when a new wplace.live client build looks like event
+## preparation, so Caelestis and the archiver can be ready before the event starts.
+## The script is mia-cx/Caelestis scripts/wplace-watch.mjs, fetched at the commit pinned below.
+## It polls Wplace's version every 15 minutes and crawls the bundle (~580 files) only when it
+## changes. The last build's fingerprint lives on the `wplace-watch` volume.
+##
+## The Secret holds the ntfy.sh topic the owner's phone subscribes to. ntfy topics are public,
+## so the name is random and kept out of Git:
+##   kubectl --context default -n wplace-archive create secret generic wplace-watch \
+##     --from-literal=ntfy-topic=wplace-watch-$(openssl rand -hex 12)
+##
+## Manual run: kubectl --context default -n wplace-archive \
+##   create job --from=cronjob/wplace-watch watch-manual-$(date +%s)
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: wplace-watch
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: wplace-watch
+spec:
+  schedule: "*/15 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 600
+      template:
+        spec:
+          restartPolicy: Never
+          securityContext:
+            fsGroup: 1000
+          containers:
+            - name: watch
+              image: node:24.22.3-alpine
+              command:
+                - sh
+                - -c
+                - >-
+                  wget -qO /tmp/wplace-watch.mjs
+                  https://raw.githubusercontent.com/mia-cx/Caelestis/5e1113b1c74d0d7997ed53ff584a097347e0db2f/scripts/wplace-watch.mjs
+                  && node /tmp/wplace-watch.mjs /state
+              securityContext:
+                runAsNonRoot: true
+                runAsUser: 1000
+                readOnlyRootFilesystem: true
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: ["ALL"]
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 128Mi
+                limits:
+                  memory: 512Mi
+              env:
+                - name: NTFY_TOPIC
+                  valueFrom:
+                    secretKeyRef:
+                      name: wplace-watch
+                      key: ntfy-topic
+              volumeMounts:
+                - name: state
+                  mountPath: /state
+                - name: tmp
+                  mountPath: /tmp
+          volumes:
+            - name: state
+              persistentVolumeClaim:
+                claimName: wplace-watch
+            - name: tmp
+              emptyDir: {}
