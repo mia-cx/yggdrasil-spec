@@ -5,7 +5,9 @@ Archives every Wplace tile in two shards and publishes the timelapse to the R2 b
 under `tools/wplace-archive`. `argocd/_apps/wplace-archive.yaml` pins the chart's commit, and
 `values.yaml` here pins the image `ghcr.io/mia-cx/wplace-archive` by digest and sets the shard
 count, storage and R2 endpoint. `storage.yaml` holds the NFS volume the retired merge job
-used; it goes once the old merge state is no longer needed.
+used; it goes once the old merge state is no longer needed. `watch.yaml` runs the Wplace
+watcher, which sends an ntfy push when a new wplace.live build looks like event preparation;
+its header lists the Secret it needs.
 
 ## Egress: a routed /64 per pod
 
