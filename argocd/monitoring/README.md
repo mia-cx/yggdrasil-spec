@@ -11,13 +11,18 @@ here to change the shared views.
 
 ## Wall meters
 
-Expose one gauge per measured outlet in watts, labelled
-`homelab_wall_power_watts{host="Athena"}` or
-`homelab_wall_power_watts{host="Antheia"}`. Add the meter's exporter to
-[prometheus.yml](prometheus.yml) and permit its address and port in
-[networkpolicy.yaml](networkpolicy.yaml). Stop publishing a gauge when the
-reading goes stale. A shared outlet measures the combined load and needs its
-own label and panel.
+Antheia reads its Nedis WIFIP120FWT over the LAN. Every 15 seconds
+[wall.py](../../hosts/monitoring/wall.py) requests a fresh measurement,
+then reads the outlet status. Status alone can return cached watts.
+The reader never switches the outlet. Prometheus adds the host label
+to `homelab_wall_power_watts` through the existing node_exporter target.
+
+To restore the reader on Antheia:
+
+1. Put the Tuya device ID and local key in a root-owned, mode `0600` JSON file at `/etc/ygg-wall.json` with fields `id` and `local_key`. The key can control the outlet. Keep it out of Git and replace it after pairing again.
+2. Install Debian's `python3-requests`, `python3-colorama` and `python3-cryptography`. Copy `wall.py` to `/opt/ygg-wall/` and run `python3 -m pip install --target /opt/ygg-wall --no-deps tinytuya==1.22.0`.
+3. Install [ygg-wall.service](../../hosts/monitoring/ygg-wall.service) in `/etc/systemd/system/`, run `systemctl daemon-reload` and `systemctl enable --now ygg-wall`. The reader discovers the outlet by device ID on the same broadcast network. It needs no cloud login.
+4. Check `/run/ygg-power/wall.prom` and the [Power dashboard](https://grafana.yggdrasil.mia.cx/d/ygg-power/power). If a read fails, systemd removes the sample and restarts the reader.
 
 ## Collectors
 
@@ -35,7 +40,7 @@ Each working directory contains `node_exporter`, `web.yaml`, `client.crt`,
 `server.crt` and `server.key`. Keep private keys readable only by the service
 and the owner.
 
-- Athena and Antheia use `/opt/ygg-monitor` and the unprivileged `ygg-node` system user. The `listen` file sets `LISTEN` to the host's LAN IP and port 9100. Set `POWER=` on Antheia and `POWER=--collector.textfile.directory=/run/ygg-power` on Athena.
+- Athena and Antheia use `/opt/ygg-monitor` and the unprivileged `ygg-node` system user. In `listen`, set `LISTEN` to the host's LAN IP and port 9100 and `POWER=--collector.textfile.directory=/run/ygg-power`. Restart `ygg-node` after editing.
 - Athena runs `ygg-power.service` with `rapl.sh` to read the root-only counter every five seconds and account for wraps. Only the accumulated energy reaches node_exporter.
 - Hephaestus owns the GPU through PCI passthrough. Its lingering user services `ygg-gpu` and `ygg-guest` run from `~/.local/share/ygg-monitor` with `gpu.sh`, `nvidia-smi` and a writable `metrics/` directory.
 
