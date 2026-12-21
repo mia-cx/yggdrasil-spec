@@ -103,7 +103,7 @@
       "datasource": {"type":"prometheus","uid":"prometheus"},
       "targets": [
         {"refId":"A","expr":"sum_over_time(homelab_wall_power_watts{host=\"Antheia\"}[1h]) * 15 / 3600000 and (count_over_time(homelab_wall_power_watts{host=\"Antheia\"}[1h]) >= 239)","legendFormat":"Rolling estimate","instant":false,"range":true},
-        {"refId":"B","expr":"sum(last_over_time(homelab_wall_meter_kwh{host=\"Antheia\"}[24h] offset -24h) and on(hour) (last_over_time(homelab_wall_meter_end_seconds{host=\"Antheia\"}[24h] offset -24h) == time()))","legendFormat":"Tuya","interval":"1h","instant":false,"range":true}
+        {"refId":"B","expr":"(sum(last_over_time(homelab_wall_meter_kwh{host=\"Antheia\"}[24h] offset -24h) and on(hour) (last_over_time(homelab_wall_meter_end_seconds{host=\"Antheia\"}[24h] offset -24h) == time())))[$__range:1h]","legendFormat":"Tuya","instant":true,"range":false}
       ],
       "fieldConfig": {"defaults":{"unit":"suffix:kWh","min":0,"decimals":3,"color":{"mode":"fixed","fixedColor":"#B59CFF"},"custom":{"lineWidth":2,"fillOpacity":16,"gradientMode":"opacity","showPoints":"never"}},"overrides":[{"matcher":{"id":"byName","options":"Tuya"},"properties":[{"id":"color","value":{"mode":"fixed","fixedColor":"#68D7BB"}},{"id":"custom.showPoints","value":"always"},{"id":"custom.pointSize","value":7},{"id":"custom.lineWidth","value":0},{"id":"custom.fillOpacity","value":0}]}]},
       "options": {"legend":{"displayMode":"list","placement":"bottom"},"tooltip":{"mode":"multi","sort":"desc"}}
