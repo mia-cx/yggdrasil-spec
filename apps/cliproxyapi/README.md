@@ -1,19 +1,34 @@
 # CLIProxyAPI fork
 
-This image builds the deployed v8.0.77 release with three additions from our
-fork, kept on its `yggdrasil/v8.0.77-opus-5-6` branch:
+This image builds the deployed v8.0.77 release with additions from our fork,
+kept on its `yggdrasil/v8.0.77-key-policies` branch:
 
 - [weekly reset recovery](https://github.com/mia-riezebos/CLIProxyAPI/compare/a5e8f69e56309e1ef6d6872e667da81fdfbce2ce...cfb19c18378d40bfa950af1436e2d7475145a44f)
 - [native-harness routing](https://github.com/mia-riezebos/CLIProxyAPI/compare/cfb19c18378d40bfa950af1436e2d7475145a44f...863d2959714989c6fdf1c75c39c8600fb82bb0df)
-- [Claude Opus 5.6](https://github.com/mia-riezebos/CLIProxyAPI/compare/863d2959714989c6fdf1c75c39c8600fb82bb0df...a8d75ab1b617291e84037d0d86b9b2300205e8e6)
+- [Claude Opus 5.6](https://github.com/mia-riezebos/CLIProxyAPI/compare/863d2959714989c6fdf1c75c39c8600fb82bb0df...a8d75ab1b)
+- [key policies](https://github.com/mia-riezebos/CLIProxyAPI/compare/a8d75ab1b...48f6b3298780ab7acbf3617a2f6883a2a16fc1dc)
 
-The Dockerfile pins the fork source commit and archive checksum, then replaces
-the binary in the same upstream runtime image. Auth-manager, config and model
-catalog tests run during the build.
+It also ships our fork of the management panel,
+[`mia-riezebos/Cli-Proxy-API-Management-Center`](https://github.com/mia-riezebos/Cli-Proxy-API-Management-Center/tree/yggdrasil/key-policies),
+which adds editors for key policies and native-harness routing.
+
+The Dockerfile pins both fork commits and archive checksums, replaces the
+binary in the same upstream runtime image, and builds the panel into
+`/CLIProxyAPI/panel/management.html`. `MANAGEMENT_STATIC_PATH` points CPA at
+that file, so `/management.html` serves the panel from the image rather than the
+copy CPA once downloaded to `/data/static`. Auth-manager, config, model catalog
+and key-quota tests run during the build.
 
 `.github/workflows/cliproxyapi.yaml` publishes an amd64 image tagged with this
 repository's full commit. Pin the resulting digest in
 `argocd/cliproxyapi/deployment.yaml`. Publishing an image does not deploy it.
+
+The deployment sets `MANAGEMENT_STATIC_PATH=/data/static` for the panel CPA
+used to download, and that overrides the image's value. In the same change that
+pins an image with the bundled panel, delete that `env` entry; otherwise
+`/management.html` keeps serving the old copy on the volume. Pinning an older
+image without the entry leaves no panel at the image path, so revert both
+together.
 
 ## Weekly reset recovery
 
@@ -52,6 +67,36 @@ Upstream's model catalog doesn't list `claude-opus-5-6` yet, so the fork adds
 it with Opus 5.5's capabilities until the catalog does. Opus 5.6 gets the same
 request handling as Opus 5.5, and its refusal fallback is `claude-opus-5-5`.
 No config change is needed.
+
+## Key policies
+
+`access.key-policies` gives a client key a name, the upstream providers and
+model globs it may use, and caps on its share of each subscription pool:
+
+```yaml
+access:
+  key-policies:
+    - key: sk-…
+      name: spacedouut
+      providers: [codex]
+      models: ["gpt-6.2-*"]
+      quota: { codex: { 5h: 50, weekly: 20 } }
+```
+
+A pool is a provider, or `antigravity/gemini` and `antigravity/claude-gpt` for
+Antigravity's two model groups. Windows are `5h`, `daily` or `weekly`, as the
+provider reports them. Every 5 minutes (`access.quota-poll-interval`) CPA reads
+each Claude, Codex, Antigravity and Devin account's usage endpoint and splits
+any rise across client keys by their token share since the last rise. A key
+past a cap gets 429 until that window resets, so it can overshoot by up to one
+interval. Models or providers outside a key's lists get 403. Keys without a
+policy are unrestricted.
+
+Edit policies in the panel under **Config Panel → Client API Keys → Policy**,
+or with `PUT /v8/management/config/access/key-policies`.
+`GET /v8/management/key-quota` reports each pool's utilization and each key's
+consumption. CPA keeps its attribution ledger in `/data/key-quota.json`. See the
+[fork documentation](https://github.com/mia-riezebos/CLIProxyAPI/blob/48f6b3298780ab7acbf3617a2f6883a2a16fc1dc/docs/key-policies.md).
 
 Keep future updates based on the selected upstream release, and retain its
 existing model catalog and provider behavior unless an upgrade is requested.
