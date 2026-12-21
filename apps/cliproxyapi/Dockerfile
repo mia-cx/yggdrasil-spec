@@ -3,10 +3,10 @@
 # native-harness routing, Opus 5.6, key policies, Daybreak) and our fork of the management panel.
 FROM golang:1.26-bookworm AS build
 WORKDIR /src
-ADD --checksum=sha256:f6053db61b77588c6a2965ad6c9b237c2422a2677ad4623afdc0fbd12118ed0a https://codeload.github.com/mia-riezebos/CLIProxyAPI/tar.gz/55ea0729869e3573e349905a1d7669c4a21e6562 /tmp/source.tar.gz
+ADD --checksum=sha256:398a588233116fa555ca8b5520e357217c3aa1a99c9bdeff724f3b4306113b0a https://codeload.github.com/mia-riezebos/CLIProxyAPI/tar.gz/822723683eb17c494f25ad053f2059ebcaa4de1f /tmp/source.tar.gz
 RUN tar -xzf /tmp/source.tar.gz --strip-components=1 && rm /tmp/source.tar.gz
 RUN go test ./sdk/cliproxy/auth ./internal/config ./internal/registry ./internal/keyquota
-RUN CGO_ENABLED=1 go build -buildvcs=false -ldflags="-s -w -X main.Version=v8.0.77-yggdrasil-daybreak -X main.Commit=55ea0729869e3573e349905a1d7669c4a21e6562" -o /out/CLIProxyAPI ./cmd/server
+RUN CGO_ENABLED=1 go build -buildvcs=false -ldflags="-s -w -X main.Version=v8.0.77-yggdrasil-daybreak -X main.Commit=822723683eb17c494f25ad053f2059ebcaa4de1f" -o /out/CLIProxyAPI ./cmd/server
 
 FROM oven/bun:1.4.3 AS panel
 WORKDIR /src
