@@ -6,7 +6,7 @@ kept on its `yggdrasil/v8.0.77-key-policies` branch:
 - [weekly reset recovery](https://github.com/mia-riezebos/CLIProxyAPI/compare/a5e8f69e56309e1ef6d6872e667da81fdfbce2ce...cfb19c18378d40bfa950af1436e2d7475145a44f)
 - [native-harness routing](https://github.com/mia-riezebos/CLIProxyAPI/compare/cfb19c18378d40bfa950af1436e2d7475145a44f...863d2959714989c6fdf1c75c39c8600fb82bb0df)
 - [Claude Opus 5.6](https://github.com/mia-riezebos/CLIProxyAPI/compare/863d2959714989c6fdf1c75c39c8600fb82bb0df...a8d75ab1b)
-- [key policies](https://github.com/mia-riezebos/CLIProxyAPI/compare/a8d75ab1b...c715b59c4e26b85919516e4fec4f164914ab6e74)
+- [key policies](https://github.com/mia-riezebos/CLIProxyAPI/compare/a8d75ab1b...6897e74e055fd5a7b4ee95f25466a10d0a5a786e)
 
 It also ships our fork of the management panel,
 [`mia-riezebos/Cli-Proxy-API-Management-Center`](https://github.com/mia-riezebos/Cli-Proxy-API-Management-Center/tree/yggdrasil/key-policies),
@@ -22,6 +22,13 @@ tests run during the build.
 `.github/workflows/cliproxyapi.yaml` publishes an amd64 image tagged with this
 repository's full commit. Pin the resulting digest in
 `argocd/cliproxyapi/deployment.yaml`. Publishing an image does not deploy it.
+
+The deployment sets `MANAGEMENT_STATIC_PATH=/data/static` for the panel CPA
+used to download, and that overrides the image's value. In the same change that
+pins an image with the bundled panel, delete that `env` entry; otherwise
+`/management.html` keeps serving the old copy on the volume. Pinning an older
+image without the entry leaves no panel at the image path, so revert both
+together.
 
 ## Weekly reset recovery
 
@@ -82,7 +89,7 @@ Edit policies in the panel under **Config Panel → Client API Keys → Policy**
 or with `PUT /v8/management/config/access/key-policies`.
 `GET /v8/management/key-quota` reports each pool's utilization and each key's
 consumption. CPA keeps its attribution ledger in `/data/key-quota.json`. See the
-[fork documentation](https://github.com/mia-riezebos/CLIProxyAPI/blob/c715b59c4e26b85919516e4fec4f164914ab6e74/docs/key-policies.md).
+[fork documentation](https://github.com/mia-riezebos/CLIProxyAPI/blob/6897e74e055fd5a7b4ee95f25466a10d0a5a786e/docs/key-policies.md).
 
 Keep future updates based on the selected upstream release, and retain its
 existing model catalog and provider behavior unless an upgrade is requested.
