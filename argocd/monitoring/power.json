@@ -76,10 +76,43 @@
       "options": {"legend":{"displayMode":"table","placement":"bottom","calcs":["lastNotNull","mean","max"]},"tooltip":{"mode":"multi","sort":"desc"}}
     },
     {
+      "id": 10,
+      "type": "stat",
+      "title": "Antheia · estimated in range",
+      "gridPos": {"x":0,"y":15,"w":8,"h":4},
+      "datasource": {"type":"prometheus","uid":"prometheus"},
+      "targets": [{"refId":"A","expr":"sum_over_time(homelab_wall_power_watts{host=\"Antheia\"}[$__range]) * 15 / 3600000","legendFormat":"Estimate","instant":true,"range":false}],
+      "fieldConfig": {"defaults":{"unit":"suffix:kWh","min":0,"decimals":3,"noValue":"No samples","color":{"mode":"fixed","fixedColor":"#B59CFF"}},"overrides":[]},
+      "options": {"reduceOptions":{"calcs":["lastNotNull"],"values":false,"fields":""},"orientation":"horizontal","textMode":"value","graphMode":"none","colorMode":"value","justifyMode":"center"}
+    },
+    {
+      "id": 11,
+      "type": "stat",
+      "title": "Tuya · hours ending in range",
+      "gridPos": {"x":0,"y":19,"w":8,"h":4},
+      "datasource": {"type":"prometheus","uid":"prometheus"},
+      "targets": [{"refId":"A","expr":"sum_over_time((sum(last_over_time(homelab_wall_meter_kwh{host=\"Antheia\"}[24h] offset -24h) and on(hour) (last_over_time(homelab_wall_meter_end_seconds{host=\"Antheia\"}[24h] offset -24h) == time())))[$__range:1h])","legendFormat":"Tuya","instant":true,"range":false}],
+      "fieldConfig": {"defaults":{"unit":"suffix:kWh","min":0,"decimals":3,"noValue":"No readings","color":{"mode":"fixed","fixedColor":"#68D7BB"}},"overrides":[]},
+      "options": {"reduceOptions":{"calcs":["lastNotNull"],"values":false,"fields":""},"orientation":"horizontal","textMode":"value","graphMode":"none","colorMode":"value","justifyMode":"center"}
+    },
+    {
+      "id": 12,
+      "type": "timeseries",
+      "title": "Antheia · energy per hour",
+      "gridPos": {"x":8,"y":15,"w":16,"h":8},
+      "datasource": {"type":"prometheus","uid":"prometheus"},
+      "targets": [
+        {"refId":"A","expr":"sum_over_time(homelab_wall_power_watts{host=\"Antheia\"}[1h]) * 15 / 3600000 and (count_over_time(homelab_wall_power_watts{host=\"Antheia\"}[1h]) >= 239)","legendFormat":"Rolling estimate","instant":false,"range":true},
+        {"refId":"B","expr":"sum(last_over_time(homelab_wall_meter_kwh{host=\"Antheia\"}[24h] offset -24h) and on(hour) (last_over_time(homelab_wall_meter_end_seconds{host=\"Antheia\"}[24h] offset -24h) == time()))","legendFormat":"Tuya","interval":"1h","instant":false,"range":true}
+      ],
+      "fieldConfig": {"defaults":{"unit":"suffix:kWh","min":0,"decimals":3,"color":{"mode":"fixed","fixedColor":"#B59CFF"},"custom":{"lineWidth":2,"fillOpacity":16,"gradientMode":"opacity","showPoints":"never"}},"overrides":[{"matcher":{"id":"byName","options":"Tuya"},"properties":[{"id":"color","value":{"mode":"fixed","fixedColor":"#68D7BB"}},{"id":"custom.showPoints","value":"always"},{"id":"custom.pointSize","value":7},{"id":"custom.lineWidth","value":0},{"id":"custom.fillOpacity","value":0}]}]},
+      "options": {"legend":{"displayMode":"list","placement":"bottom"},"tooltip":{"mode":"multi","sort":"desc"}}
+    },
+    {
       "id": 6,
       "type": "timeseries",
       "title": "Athena · utilization",
-      "gridPos": {"x":0,"y":15,"w":12,"h":9},
+      "gridPos": {"x":0,"y":23,"w":12,"h":9},
       "datasource": {"type":"prometheus","uid":"prometheus"},
       "targets": [{"refId":"A","expr":"100 * (1 - avg by (host) (rate(node_cpu_seconds_total{mode=\"idle\",host=~\"Athena\"}[$__rate_interval])))","legendFormat":"CPU package","instant":false,"range":true},{"refId":"B","expr":"homelab_gpu_utilization_percent and on(host) (time() - node_textfile_mtime_seconds{file=\"metrics/gpu.prom\"} < 45)","legendFormat":"RTX 3070","instant":false,"range":true}],
       "fieldConfig": {"defaults":{"unit":"percent","min":0,"max":100,"color":{"mode":"palette-classic"},"custom":{"lineWidth":2,"fillOpacity":13,"gradientMode":"opacity","showPoints":"never"}},"overrides":[{"matcher":{"id":"byName","options":"CPU package"},"properties":[{"id":"color","value":{"mode":"fixed","fixedColor":"#FFB357"}}]},{"matcher":{"id":"byName","options":"RTX 3070"},"properties":[{"id":"color","value":{"mode":"fixed","fixedColor":"#53C7E9"}}]}]},
@@ -89,7 +122,7 @@
       "id": 7,
       "type": "timeseries",
       "title": "Athena · temperature",
-      "gridPos": {"x":12,"y":15,"w":12,"h":9},
+      "gridPos": {"x":12,"y":23,"w":12,"h":9},
       "datasource": {"type":"prometheus","uid":"prometheus"},
       "targets": [{"refId":"A","expr":"max by (host) (node_hwmon_temp_celsius{host=\"Athena\"} * on(host, chip) group_left() node_hwmon_chip_names{chip_name=~\"coretemp|k10temp\"})","legendFormat":"CPU package","instant":false,"range":true},{"refId":"B","expr":"homelab_gpu_temperature_celsius and on(host) (time() - node_textfile_mtime_seconds{file=\"metrics/gpu.prom\"} < 45)","legendFormat":"RTX 3070","instant":false,"range":true}],
       "fieldConfig": {"defaults":{"unit":"celsius","min":0,"color":{"mode":"palette-classic"},"custom":{"lineWidth":2,"fillOpacity":13,"gradientMode":"opacity","showPoints":"never"}},"overrides":[{"matcher":{"id":"byName","options":"CPU package"},"properties":[{"id":"color","value":{"mode":"fixed","fixedColor":"#FFB357"}}]},{"matcher":{"id":"byName","options":"RTX 3070"},"properties":[{"id":"color","value":{"mode":"fixed","fixedColor":"#53C7E9"}}]}]},
@@ -99,7 +132,7 @@
       "id": 8,
       "type": "stat",
       "title": "CPU energy in range",
-      "gridPos": {"x":0,"y":24,"w":8,"h":4},
+      "gridPos": {"x":0,"y":32,"w":8,"h":4},
       "datasource": {"type":"prometheus","uid":"prometheus"},
       "targets": [{"refId":"A","expr":"increase(homelab_cpu_package_joules_total[$__range]) / 3600","legendFormat":"CPU","instant":true,"range":false}],
       "fieldConfig": {"defaults":{"unit":"watth","min":0,"decimals":2,"color":{"mode":"fixed","fixedColor":"#FFB357"}},"overrides":[]},
@@ -109,7 +142,7 @@
       "id": 9,
       "type": "timeseries",
       "title": "CPU energy per minute",
-      "gridPos": {"x":8,"y":24,"w":16,"h":6},
+      "gridPos": {"x":8,"y":32,"w":16,"h":6},
       "datasource": {"type":"prometheus","uid":"prometheus"},
       "targets": [{"refId":"A","expr":"increase(homelab_cpu_package_joules_total[1m]) / 3600","legendFormat":"CPU","instant":false,"range":true}],
       "fieldConfig": {"defaults":{"unit":"watth","min":0,"color":{"mode":"fixed","fixedColor":"#FFB357"},"custom":{"lineWidth":2,"fillOpacity":75,"gradientMode":"opacity","showPoints":"never","drawStyle":"bars"}},"overrides":[]},

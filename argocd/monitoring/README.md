@@ -6,7 +6,7 @@ and supplies the user ID. Grafana creates viewers. Edit the dashboard JSON
 here to change the shared views.
 
 - [Homelab](https://grafana.yggdrasil.mia.cx/d/ygg-homelab/homelab) compares the Proxmox hosts and shows cluster activity.
-- [Power](https://grafana.yggdrasil.mia.cx/d/ygg-power/power) compares Athena's CPU package and RTX 3070 with any connected wall meters. Energy covers recorded CPU samples in the selected range.
+- [Power](https://grafana.yggdrasil.mia.cx/d/ygg-power/power) compares Athena's CPU package and RTX 3070 with Antheia's outlet. CPU and outlet energy are separate.
 - [Workloads](https://grafana.yggdrasil.mia.cx/d/ygg-workloads/workloads) filters pod and volume rankings by namespace. Node graphs and Argo CD status cover the cluster.
 
 ## Wall meters
@@ -23,6 +23,33 @@ To restore the reader on Antheia:
 2. Install Debian's `python3-requests`, `python3-colorama` and `python3-cryptography`. Copy `wall.py` to `/opt/ygg-wall/` and run `python3 -m pip install --target /opt/ygg-wall --no-deps tinytuya==1.22.0`.
 3. Install [ygg-wall.service](../../hosts/monitoring/ygg-wall.service) in `/etc/systemd/system/`, run `systemctl daemon-reload` and `systemctl enable --now ygg-wall`. The reader discovers the outlet by device ID on the same broadcast network. It needs no cloud login.
 4. Check `/run/ygg-power/wall.prom` and the [Power dashboard](https://grafana.yggdrasil.mia.cx/d/ygg-power/power). If a read fails, systemd removes the sample and restarts the reader.
+
+### Antheia energy
+
+The estimate counts each recorded watt sample as 15 seconds of use. Keep
+that factor in sync with the host scrape interval. The range total covers
+available samples starting December 21, 2026 at 23:30 Amsterdam time.
+The rolling hour line needs at least 239 of 240 samples, allowing one
+missed scrape. Gaps in collection stay visible.
+
+Tuya dots mark the end of each reported clock hour. The Tuya total sums
+hours ending in the selected range. A partial range can therefore cover
+different minutes on the two panels. The first eligible Tuya hour begins
+December 21 at 23:00 Amsterdam time, when Antheia took over the outlet.
+The repeated autumn hour is ambiguous in Tuya's local timestamps and is skipped.
+
+To enable hourly sync on Antheia:
+
+1. Link the plug to a Tuya Developer project with access to [hourly statistics](https://github.com/azerty9971/xtend_tuya/blob/main/docs/configure_energy_sensor_statistics.md). Confirm that `add_ele` supports hourly sums in kWh. The app's QR login alone provides device status.
+2. Put the device `id`, project `key`, `secret` and TinyTuya `region` in root-owned `/etc/ygg-energy.json` (mode `0600`). Keep these credentials separate from the LAN reader.
+3. Copy [energy.py](../../hosts/monitoring/energy.py) beside `wall.py` and install the `ygg-energy.service` and `ygg-energy.timer` units in `/etc/systemd/system/`. Run `systemctl daemon-reload` and `systemctl start ygg-energy.service`. Compare a completed hour in `/run/ygg-energy/energy.prom` with the app.
+4. Append `--collector.textfile.directory=/run/ygg-energy` to the existing `POWER` flags in `/opt/ygg-monitor/listen`. Restart `ygg-node` and run `systemctl enable --now ygg-energy.timer`.
+
+The timer checks the last 24 completed hours at ten past each hour.
+For each hour end, Grafana looks forward 24 hours for the latest report
+using a negative PromQL offset. Matching the hour-end gauge to the chart
+timestamp counts each hour once, even after retries. Missing hours remain
+blank. Cloud failures leave the LAN reader running.
 
 ## Collectors
 
