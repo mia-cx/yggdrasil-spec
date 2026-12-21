@@ -16,8 +16,8 @@ The Dockerfile pins both fork commits and archive checksums, replaces the
 binary in the same upstream runtime image, and builds the panel into
 `/CLIProxyAPI/panel/management.html`. `MANAGEMENT_STATIC_PATH` points CPA at
 that file, so `/management.html` serves the panel from the image rather than the
-copy CPA once downloaded to `/data/static`. Auth-manager, config and key-quota
-tests run during the build.
+copy CPA once downloaded to `/data/static`. Auth-manager, config, model catalog
+and key-quota tests run during the build.
 
 `.github/workflows/cliproxyapi.yaml` publishes an amd64 image tagged with this
 repository's full commit. Pin the resulting digest in
@@ -60,6 +60,13 @@ the image; it applies immediately and persists on CPA's volume.
 The check matches the API format, not the program, so any client speaking the
 Claude Messages API can still reach Claude models. See the
 [fork documentation](https://github.com/mia-riezebos/CLIProxyAPI/blob/863d2959714989c6fdf1c75c39c8600fb82bb0df/docs/native-harness.md).
+
+## Claude Opus 5.6
+
+Upstream's model catalog doesn't list `claude-opus-5-6` yet, so the fork adds
+it with Opus 5.5's capabilities until the catalog does. Opus 5.6 gets the same
+request handling as Opus 5.5, and its refusal fallback is `claude-opus-5-5`.
+No config change is needed.
 
 ## Key policies
 
