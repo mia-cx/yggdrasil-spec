@@ -7,7 +7,7 @@ kept on its `yggdrasil/v8.0.77-daybreak` branch:
 - [native-harness routing](https://github.com/mia-riezebos/CLIProxyAPI/compare/cfb19c18378d40bfa950af1436e2d7475145a44f...863d2959714989c6fdf1c75c39c8600fb82bb0df)
 - [Claude Opus 5.6](https://github.com/mia-riezebos/CLIProxyAPI/compare/863d2959714989c6fdf1c75c39c8600fb82bb0df...a8d75ab1b)
 - [key policies](https://github.com/mia-riezebos/CLIProxyAPI/compare/a8d75ab1b...48f6b3298780ab7acbf3617a2f6883a2a16fc1dc)
-- [Daybreak](https://github.com/mia-riezebos/CLIProxyAPI/compare/48f6b3298780ab7acbf3617a2f6883a2a16fc1dc...b86cf8f78c280e2a41ba13d77ccca5df4d7761d3)
+- [Daybreak](https://github.com/mia-riezebos/CLIProxyAPI/compare/48f6b3298780ab7acbf3617a2f6883a2a16fc1dc...5228ea4153dd4a7f5e68d0ea1f4497671b7042cc)
 
 It also ships our fork of the management panel,
 [`mia-riezebos/Cli-Proxy-API-Management-Center`](https://github.com/mia-riezebos/Cli-Proxy-API-Management-Center/tree/yggdrasil/redesign).
@@ -99,7 +99,7 @@ Edit policies in the panel under **Access → Client keys → Policy**, or with
 `PUT /v8/management/config/access/key-policies`.
 `GET /v8/management/key-quota` reports each pool's utilization and each key's
 consumption. CPA keeps its attribution ledger in `/data/key-quota.json`. See the
-[fork documentation](https://github.com/mia-riezebos/CLIProxyAPI/blob/b86cf8f78c280e2a41ba13d77ccca5df4d7761d3/docs/key-policies.md).
+[fork documentation](https://github.com/mia-riezebos/CLIProxyAPI/blob/5228ea4153dd4a7f5e68d0ea1f4497671b7042cc/docs/key-policies.md).
 
 ## Daybreak
 
@@ -107,7 +107,9 @@ Codex's Daybreak mode (OpenAI's cyber access programs) works through CPA. Each
 poll also reads every Codex account's own model catalog, so CPA's catalog
 advertises Daybreak where an account is enrolled. A Daybreak request goes only
 to enrolled accounts; with none, CPA returns OpenAI's
-`403 access_program_not_enabled`. A key with a policy may use Daybreak only when
+`403 access_program_not_enabled`. Only Codex itself, identified by its
+User-Agent, is offered Daybreak; other clients get
+`403 daybreak_requires_codex`. A key with a policy may use Daybreak only when
 its policy sets `daybreak: true` (**Allow Daybreak** in the policy editor);
 keys without a policy are unrestricted.
 
@@ -120,7 +122,7 @@ cyber_access_programs = true
 ```
 
 See the
-[fork documentation](https://github.com/mia-riezebos/CLIProxyAPI/blob/b86cf8f78c280e2a41ba13d77ccca5df4d7761d3/docs/daybreak.md).
+[fork documentation](https://github.com/mia-riezebos/CLIProxyAPI/blob/5228ea4153dd4a7f5e68d0ea1f4497671b7042cc/docs/daybreak.md).
 
 Keep future updates based on the selected upstream release, and retain its
 existing model catalog and provider behavior unless an upgrade is requested.
