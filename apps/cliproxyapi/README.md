@@ -1,26 +1,28 @@
 # CLIProxyAPI fork
 
 This image builds the deployed v8.0.77 release with additions from our fork,
-kept on its `yggdrasil/v8.0.77-daybreak` branch:
+kept on its `yggdrasil/v8.0.77-console` branch:
 
 - [weekly reset recovery](https://github.com/mia-riezebos/CLIProxyAPI/compare/a5e8f69e56309e1ef6d6872e667da81fdfbce2ce...cfb19c18378d40bfa950af1436e2d7475145a44f)
 - [native-harness routing](https://github.com/mia-riezebos/CLIProxyAPI/compare/cfb19c18378d40bfa950af1436e2d7475145a44f...863d2959714989c6fdf1c75c39c8600fb82bb0df)
 - [Claude Opus 5.6](https://github.com/mia-riezebos/CLIProxyAPI/compare/863d2959714989c6fdf1c75c39c8600fb82bb0df...a8d75ab1b)
 - [key policies](https://github.com/mia-riezebos/CLIProxyAPI/compare/a8d75ab1b...48f6b3298780ab7acbf3617a2f6883a2a16fc1dc)
 - [Daybreak](https://github.com/mia-riezebos/CLIProxyAPI/compare/48f6b3298780ab7acbf3617a2f6883a2a16fc1dc...c7e17452e9b161c4ebfa6505a859050a6e0d779e)
+- [console paths](https://github.com/mia-riezebos/CLIProxyAPI/compare/c7e17452e9b161c4ebfa6505a859050a6e0d779e...7a3da07b637c82064b30f43dfa393a370f34562f):
+  the management console is also served at `/app` and `/dashboard`
 
-It also ships our fork of the management panel,
-[`mia-riezebos/Cli-Proxy-API-Management-Center`](https://github.com/mia-riezebos/Cli-Proxy-API-Management-Center/tree/yggdrasil/redesign).
-It regroups the console by task (Access, Upstream, Routing, Activity, System),
-adds search across every page and setting (Ctrl/⌘ K), and edits key policies,
-Daybreak access, the quota poll interval and native-harness routing.
+Instead of upstream's management panel it ships our own console,
+[`mia-cx/cpa-console`](https://github.com/mia-cx/cpa-console) (SvelteKit,
+Tailwind, shadcn-svelte). It groups pages by task (Access, Upstream, Routing,
+Activity, System), searches every page and setting (Ctrl/⌘ K), and edits key
+policies, Daybreak access, the quota poll interval and native-harness routing.
 
-The Dockerfile pins both fork commits and archive checksums, replaces the
-binary in the same upstream runtime image, and builds the panel into
-`/CLIProxyAPI/panel/management.html`. `MANAGEMENT_STATIC_PATH` points CPA at
-that file, so `/management.html` serves the panel from the image rather than the
-copy CPA once downloaded to `/data/static`. Auth-manager, config, model catalog
-and key-quota tests run during the build.
+The Dockerfile pins the fork and console commits and their archive checksums,
+replaces the binary in the same upstream runtime image, and builds the console
+into `/CLIProxyAPI/panel/management.html`. `MANAGEMENT_STATIC_PATH` points CPA
+at that file, so `/management.html`, `/app` and `/dashboard` serve the console
+from the image rather than the copy CPA once downloaded to `/data/static`.
+Auth-manager, config, model catalog and key-quota tests run during the build.
 
 `.github/workflows/cliproxyapi.yaml` publishes an amd64 image tagged with this
 repository's full commit. Pin the resulting digest in
@@ -95,7 +97,7 @@ past a cap gets 429 until that window resets, so it can overshoot by up to one
 interval. Models or providers outside a key's lists get 403. Keys without a
 policy are unrestricted.
 
-Edit policies in the panel under **Access → Client keys → Policy**, or with
+Edit policies in the console under **Access → Client keys → Edit policy**, or with
 `PUT /v8/management/config/access/key-policies`.
 `GET /v8/management/key-quota` reports each pool's utilization and each key's
 consumption. CPA keeps its attribution ledger in `/data/key-quota.json`. See the
