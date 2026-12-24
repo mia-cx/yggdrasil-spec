@@ -1,7 +1,7 @@
 ## Values for the wplace-archive chart (mia-cx/Caelestis tools/wplace-archive/chart, at the
 ## revision pinned in argocd/_apps/wplace-archive.yaml).
 image:
-  digest: sha256:0085b2e54f0fc144d16bdaac1cbef12d3226dba92835fdc676f48a5608544662
+  digest: sha256:6097e0856d89a7c2732d5c92fda4bb66a1364119c1b0332c321f34672fc8963f
 
 # The encoder mounts every shard's volume, so the shards and the encoder all run on the node
 # holding the longhorn-nvme volumes.
@@ -15,6 +15,10 @@ egress:
 
 archive:
   globalMaxRate: 10240
+  # Wplace's Christmas event, a week from December 24, 2026. It started around tile 466,34 and keeps
+  # growing. Remove once over.
+  watch:
+    - { columns: [400, 535], rows: [0, 100], every: 2m, until: '2027-01-01T00:00:00Z' }
 
 publish:
   endpoint: https://492214885e7a580ccc1d141dfdb4dc5f.r2.cloudflarestorage.com
