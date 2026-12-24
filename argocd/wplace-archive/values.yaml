@@ -86,6 +86,16 @@ encoder:
     storageClass: longhorn-nvme
     size: 10Gi
 
+# Records Wplace's leaderboards: worldwide every 15 minutes, painted regions hourly and before
+# each daily reset. It mounts the shards' volumes read-only, on their node.
+leaderboards:
+  enabled: true
+  # Its own digest, so deploying it leaves the shards and the encoder on theirs, running.
+  digest: sha256:REPLACE_WITH_THE_IMAGE_DIGEST
+  storage:
+    storageClass: longhorn-nvme
+    size: 20Gi
+
 # The Eralyon timelapse (cdn.caelest.is/eralyon/), built once from the weekly snapshots on
 # the downloads disk, with its working state on NVMe (storage.yaml).
 backfill:

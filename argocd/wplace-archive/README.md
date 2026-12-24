@@ -33,6 +33,11 @@ costs. Every shard pod gets a whole /64 out of the home /56, routed to it by OPN
 | 0     | `10`        | `02:00:00:00:00:10` | `<delegated /56>:10::/64` via `fe80::ff:fe00:10` |
 | 1     | `11`        | `02:00:00:00:00:11` | `<delegated /56>:11::/64` via `fe80::ff:fe00:11` |
 
+The leaderboard recorder (`leaderboards` in `values.yaml`) is a pod of its own with `SUBNET_ID`
+`1f`, MAC `02:00:00:00:00:1f` and `<delegated /56>:1f::/64` via `fe80::ff:fe00:1f`. It sends from
+16 addresses at 4.5 req/s each, and keeps its records on the `leaderboards` volume. Its image has
+its own digest, so updating it doesn't restart the shards.
+
 OPNsense's `routed64` plugin hook (`/usr/local/etc/inc/plugins.inc.d/routed64.inc`) installs
 these routes for every ID from `10` to `1f` whenever the delegated prefix changes. The LAN rule
 `routed64` passes IPv6 from any source, since OPNsense aliases can't follow a /56. The hook's
