@@ -59,7 +59,7 @@ spec:
         - name: proxy
           # v8.0.77 plus our fork (key policies, Daybreak, Opus 5.6, ...) and the cpa-console
           # baked in at /management.html, /app and /dashboard. See apps/cliproxyapi/README.md.
-          image: ghcr.io/mia-cx/yggdrasil-cliproxyapi@sha256:8409e27902b535581a51bfbbd1523894cb89b1e8419ccadfed71857c14f0bf02
+          image: ghcr.io/mia-cx/yggdrasil-cliproxyapi@sha256:2f387e25ad1e76236792602df68a0bb581aabdc1a46761e2febc3b613cdb1f6b
           command: [/CLIProxyAPI/CLIProxyAPI]
           args: [--config, /data/config.yaml]
           workingDir: /data
