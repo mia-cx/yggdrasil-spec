@@ -47,7 +47,7 @@ encoder:
 leaderboards:
   enabled: true
   # Its own digest, so deploying it leaves the shards and the encoder on theirs, running.
-  digest: sha256:REPLACE_WITH_THE_IMAGE_DIGEST
+  digest: sha256:0327c18f686c593b9306dbba70f48cd0e5d001ab7278b5e362589eb0c960b287
   # The record attempt's areas on the weekend of December 26, 2026, recorded in every sweep,
   # painted or not. Remove once over.
   watch:
