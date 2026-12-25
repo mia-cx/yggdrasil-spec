@@ -10,7 +10,7 @@ RUN CGO_ENABLED=1 go build -buildvcs=false -ldflags="-s -w -X main.Version=v8.0.
 
 FROM node:24-alpine AS console
 WORKDIR /src
-ADD --checksum=sha256:93fef74224e7078b08601fafa290cc26f30800da531d4fa6225bc9e10a163e73 https://codeload.github.com/mia-cx/cpa-console/tar.gz/0521ffa8b65cc64519c96b8950d3a8ed16afe055 /tmp/console.tar.gz
+ADD --checksum=sha256:954ba185fffecc07f73953d4fc95eb2b14c66d44c43e56a54a572cc94f159e82 https://codeload.github.com/mia-cx/cpa-console/tar.gz/fc9ad51b1e56794605935c28d97a58ea71bbe1b6 /tmp/console.tar.gz
 RUN tar -xzf /tmp/console.tar.gz --strip-components=1 && rm /tmp/console.tar.gz
 RUN corepack enable && pnpm install --frozen-lockfile && pnpm build
 

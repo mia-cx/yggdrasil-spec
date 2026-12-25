@@ -28,12 +28,11 @@ Auth-manager, config, model catalog and key-quota tests run during the build.
 repository's full commit. Pin the resulting digest in
 `argocd/cliproxyapi/deployment.yaml`. Publishing an image does not deploy it.
 
-The deployment sets `MANAGEMENT_STATIC_PATH=/data/static` for the panel CPA
-used to download, and that overrides the image's value. In the same change that
-pins an image with the bundled panel, delete that `env` entry; otherwise
-`/management.html` keeps serving the old copy on the volume. Pinning an older
-image without the entry leaves no panel at the image path, so revert both
-together.
+The deployment leaves `MANAGEMENT_STATIC_PATH` unset so the image's value
+applies, and the live config sets `disable-auto-update-panel: true` so CPA never
+replaces the console with upstream's panel. Images older than `8409e279` have no
+console at that path; rolling back to one needs
+`MANAGEMENT_STATIC_PATH=/data/static` in the deployment again.
 
 ## Weekly reset recovery
 
