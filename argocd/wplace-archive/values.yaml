@@ -48,6 +48,30 @@ leaderboards:
   enabled: true
   # Its own digest, so deploying it leaves the shards and the encoder on theirs, running.
   digest: sha256:REPLACE_WITH_THE_IMAGE_DIGEST
+  # The record attempt's areas on the weekend of December 26, 2026, recorded in every sweep,
+  # painted or not. Remove once over.
+  watch:
+    - { columns: [635, 639], rows: [741, 745] }
+    - { columns: [824, 827], rows: [1948, 1951] }
+    - { columns: [1688, 1694], rows: [898, 904] }
+    - { columns: [1317, 1320], rows: [1526, 1530] }
+    - { columns: [1539, 1548], rows: [1629, 1636] }
+    - { columns: [669, 679], rows: [1112, 1120] }
+    - { columns: [663, 666], rows: [766, 774] }
+    - { columns: [899, 903], rows: [1233, 1236] }
+    - { columns: [1097, 1100], rows: [781, 785] }
+    - { columns: [1011, 1015], rows: [652, 656] }
+    - { columns: [1810, 1812], rows: [875, 877] }
+    - { columns: [1549, 1552], rows: [880, 883] }
+    - { columns: [318, 321], rows: [1778, 1782] }
+    - { columns: [335, 340], rows: [1779, 1782] }
+    - { columns: [309, 312], rows: [568, 570] }
+    - { columns: [610, 613], rows: [1231, 1234] }
+    - { columns: [1645, 1648], rows: [950, 953] }
+    - { columns: [1892, 1897], rows: [787, 792] }
+    - { columns: [770, 773], rows: [778, 780] }
+    - { columns: [374, 377], rows: [333, 336] }
+    - { columns: [1357, 1360], rows: [505, 509] }
   storage:
     storageClass: longhorn-nvme
     size: 20Gi
