@@ -35,7 +35,7 @@ spec:
                     app: textile-central
       containers:
         - name: server
-          image: ghcr.io/mia-cx/textile/server@sha256:d734941fb850ef767f506ba22cef0e22bf8e39c8bca8fb3591c9df182244a994
+          image: ghcr.io/mia-cx/textile/server@sha256:0a4df4e36f41c852165b3ec43208a45572c006d8fae8e74df0cf94a93684942d
           imagePullPolicy: IfNotPresent
           securityContext:
             allowPrivilegeEscalation: false
