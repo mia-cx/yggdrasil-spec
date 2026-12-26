@@ -63,6 +63,8 @@ archive:
     - { columns: [374, 377], rows: [333, 336], every: 10s, until: '2026-12-28T08:00:00Z' }
     # Purple armoured fighter, northern Urals.
     - { columns: [1357, 1360], rows: [505, 509], every: 10s, until: '2026-12-28T08:00:00Z' }
+    # Christ the Redeemer statue, off Rio de Janeiro.
+    - { columns: [776, 779], rows: [1163, 1165], every: 10s, until: '2026-12-28T08:00:00Z' }
 
 publish:
   endpoint: https://492214885e7a580ccc1d141dfdb4dc5f.r2.cloudflarestorage.com
@@ -116,6 +118,7 @@ leaderboards:
     - { columns: [770, 773], rows: [778, 780] }
     - { columns: [374, 377], rows: [333, 336] }
     - { columns: [1357, 1360], rows: [505, 509] }
+    - { columns: [776, 779], rows: [1163, 1165] }
   storage:
     storageClass: longhorn-nvme
     size: 20Gi
