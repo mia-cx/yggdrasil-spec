@@ -93,7 +93,7 @@ encoder:
 leaderboards:
   enabled: true
   # Its own digest, so deploying it leaves the shards and the encoder on theirs, running.
-  digest: sha256:0327c18f686c593b9306dbba70f48cd0e5d001ab7278b5e362589eb0c960b287
+  digest: sha256:b83ac02d27c9c5a22647a01ce095a105abe8c11f4fa9164599b3ab61fc6995ce
   # The record attempt's areas on the weekend of December 26, 2026, recorded in every sweep,
   # painted or not. Remove once over.
   watch:
@@ -122,6 +122,12 @@ leaderboards:
   storage:
     storageClass: longhorn-nvme
     size: 20Gi
+
+# The leaderboard recorder also records alliances: where every headquarters is each hour, and each
+# day their profile, headquarters and pictures. The Job adds their history since August 30, 2026.
+alliances:
+  enabled: true
+  backfill: true
 
 # Publishes the recorded leaderboards for Wplace Museum every 5 minutes, under rankings/ on its
 # public CDN, without Discord names and IDs. It only reads the recorder's volume.
