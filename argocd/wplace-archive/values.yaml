@@ -1,7 +1,7 @@
 ## Values for the wplace-archive chart (mia-cx/Caelestis tools/wplace-archive/chart, at the
 ## revision pinned in argocd/_apps/wplace-archive.yaml).
 image:
-  digest: sha256:6097e0856d89a7c2732d5c92fda4bb66a1364119c1b0332c321f34672fc8963f
+  digest: sha256:105fb55e0bc7c94a7b41653be469343dcef8b2489b356a183d53c359376c243b
 
 # The encoder mounts every shard's volume, so the shards and the encoder all run on the node
 # holding the longhorn-nvme volumes.
@@ -19,52 +19,6 @@ archive:
   # growing. Remove once over.
   watch:
     - { columns: [400, 535], rows: [0, 100], every: 2m, until: '2027-01-01T00:00:00Z' }
-    # A record attempt at most pixels painted in a day, on the weekend of December 26, 2026: the
-    # projects it paints, each with about a tile of room. Remove once over.
-    # Monster comic panels, Gulf of Maine.
-    - { columns: [635, 639], rows: [741, 745], every: 10s, until: '2026-12-28T08:00:00Z' }
-    # Square board with a pinwheel, Antarctica.
-    - { columns: [824, 827], rows: [1948, 1951], every: 10s, until: '2026-12-28T08:00:00Z' }
-    # Giant Goomba, South China Sea.
-    - { columns: [1688, 1694], rows: [898, 904], every: 10s, until: '2026-12-28T08:00:00Z' }
-    # Giant Club Penguin penguin, off Antarctica.
-    - { columns: [1317, 1320], rows: [1526, 1530], every: 10s, until: '2026-12-28T08:00:00Z' }
-    # Comic page, Antarctica.
-    - { columns: [1539, 1548], rows: [1629, 1636], every: 10s, until: '2026-12-28T08:00:00Z' }
-    # Straw-hat face in four quarters, Bolivia.
-    - { columns: [669, 679], rows: [1112, 1120], every: 10s, until: '2026-12-28T08:00:00Z' }
-    # Webtoon strip in three parts, North Atlantic.
-    - { columns: [663, 666], rows: [766, 774], every: 10s, until: '2026-12-28T08:00:00Z' }
-    # Night city skyline, South Atlantic.
-    - { columns: [899, 903], rows: [1233, 1236], every: 10s, until: '2026-12-28T08:00:00Z' }
-    # White grid cells L-11 and M-11, north of Sicily.
-    - { columns: [1097, 1100], rows: [781, 785], every: 10s, until: '2026-12-28T08:00:00Z' }
-    # Five cartoon figures, Yorkshire Dales.
-    - { columns: [1011, 1015], rows: [652, 656], every: 10s, until: '2026-12-28T08:00:00Z' }
-    # Fox-eared character, Philippine Sea.
-    - { columns: [1810, 1812], rows: [875, 877], every: 10s, until: '2026-12-28T08:00:00Z' }
-    # Dark forest painting, north-east India.
-    - { columns: [1549, 1552], rows: [880, 883], every: 10s, until: '2026-12-28T08:00:00Z' }
-    # Pixel traveller, Antarctica.
-    - { columns: [318, 321], rows: [1778, 1782], every: 10s, until: '2026-12-28T08:00:00Z' }
-    # Black room map in pieces, Antarctica.
-    - { columns: [335, 340], rows: [1779, 1782], every: 10s, until: '2026-12-28T08:00:00Z' }
-    # Dark strip beside the town map, northern Canada.
-    - { columns: [309, 312], rows: [568, 570], every: 10s, until: '2026-12-28T08:00:00Z' }
-    # Universidad Católica banner, off Chile.
-    - { columns: [610, 613], rows: [1231, 1234], every: 10s, until: '2026-12-28T08:00:00Z' }
-    # Red creature on blue pattern, off Vietnam.
-    - { columns: [1645, 1648], rows: [950, 953], every: 10s, until: '2026-12-28T08:00:00Z' }
-    # Large cast of game characters, North Pacific.
-    - { columns: [1892, 1897], rows: [787, 792], every: 10s, until: '2026-12-28T08:00:00Z' }
-    # Interstellar album cover, North Atlantic.
-    - { columns: [770, 773], rows: [778, 780], every: 10s, until: '2026-12-28T08:00:00Z' }
-    # Stick-figure merpeople, Arctic Canada.
-    - { columns: [374, 377], rows: [333, 336], every: 10s, until: '2026-12-28T08:00:00Z' }
-    # Purple armoured fighter, northern Urals.
-    - { columns: [1357, 1360], rows: [505, 509], every: 10s, until: '2026-12-28T08:00:00Z' }
-    # Christ the Redeemer statue, off Rio de Janeiro.
-    - { columns: [776, 779], rows: [1163, 1165], every: 10s, until: '2026-12-28T08:00:00Z' }
 
 publish:
   endpoint: https://492214885e7a580ccc1d141dfdb4dc5f.r2.cloudflarestorage.com
@@ -94,40 +48,14 @@ leaderboards:
   enabled: true
   # Its own digest, so deploying it leaves the shards and the encoder on theirs, running.
   digest: sha256:b83ac02d27c9c5a22647a01ce095a105abe8c11f4fa9164599b3ab61fc6995ce
-  # The record attempt's areas on the weekend of December 26, 2026, recorded in every sweep,
-  # painted or not. Remove once over.
-  watch:
-    - { columns: [635, 639], rows: [741, 745] }
-    - { columns: [824, 827], rows: [1948, 1951] }
-    - { columns: [1688, 1694], rows: [898, 904] }
-    - { columns: [1317, 1320], rows: [1526, 1530] }
-    - { columns: [1539, 1548], rows: [1629, 1636] }
-    - { columns: [669, 679], rows: [1112, 1120] }
-    - { columns: [663, 666], rows: [766, 774] }
-    - { columns: [899, 903], rows: [1233, 1236] }
-    - { columns: [1097, 1100], rows: [781, 785] }
-    - { columns: [1011, 1015], rows: [652, 656] }
-    - { columns: [1810, 1812], rows: [875, 877] }
-    - { columns: [1549, 1552], rows: [880, 883] }
-    - { columns: [318, 321], rows: [1778, 1782] }
-    - { columns: [335, 340], rows: [1779, 1782] }
-    - { columns: [309, 312], rows: [568, 570] }
-    - { columns: [610, 613], rows: [1231, 1234] }
-    - { columns: [1645, 1648], rows: [950, 953] }
-    - { columns: [1892, 1897], rows: [787, 792] }
-    - { columns: [770, 773], rows: [778, 780] }
-    - { columns: [374, 377], rows: [333, 336] }
-    - { columns: [1357, 1360], rows: [505, 509] }
-    - { columns: [776, 779], rows: [1163, 1165] }
   storage:
     storageClass: longhorn-nvme
     size: 20Gi
 
 # The leaderboard recorder also records alliances: where every headquarters is each hour, and each
-# day their profile, headquarters and pictures. The Job adds their history since August 30, 2026.
+# day their profile, headquarters and pictures.
 alliances:
   enabled: true
-  backfill: true
 
 # Publishes the recorded leaderboards for Wplace Museum every 5 minutes, under rankings/ on its
 # public CDN, without Discord names and IDs. It only reads the recorder's volume.
