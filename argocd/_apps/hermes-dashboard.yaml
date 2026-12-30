@@ -1,4 +1,4 @@
-## Hermes Dashboard — external dashboard process on athena-hephaestus + Traefik IngressRoute
+## Hermes Dashboard — external dashboard process on brontes + Traefik IngressRoute
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
