@@ -1,5 +1,5 @@
-## Hermes Dashboard — selector-less Service + EndpointSlice to route Traefik to hephaestus
-## The dashboard process runs on athena-hephaestus as a systemd user service.
+## Hermes Dashboard — selector-less Service + EndpointSlice to route Traefik to brontes
+## The dashboard process runs on brontes as a systemd user service.
 ## All routes here are mesh-only, served by the private Traefik (see
 ## argocd/traefik-internal/README.md). The OAuth callbacks are browser
 ## redirects, so they work from any mesh device. The Microsoft Graph webhook
@@ -39,7 +39,7 @@ metadata:
 addressType: IPv4
 endpoints:
   - addresses:
-      - "10.0.3.2"  # athena-hephaestus
+      - "10.0.3.3"  # brontes
     conditions:
       ready: true
 ports:
@@ -67,7 +67,7 @@ spec:
 ---
 ## Hermes MCP OAuth callback — stable public HTTPS redirect endpoint for ms365 MCP login.
 ## Entra redirect URI: https://hermes.mia.cx/mcp-oauth/ms365/callback
-## Requires the Hermes callback listener on athena-hephaestus to bind :18765 beyond loopback.
+## Requires the Hermes callback listener on brontes to bind :18765 beyond loopback.
 apiVersion: v1
 kind: Service
 metadata:
@@ -89,7 +89,7 @@ metadata:
 addressType: IPv4
 endpoints:
   - addresses:
-      - "10.0.3.2"  # athena-hephaestus
+      - "10.0.3.3"  # brontes
     conditions:
       ready: true
 ports:
@@ -117,7 +117,7 @@ spec:
 ---
 ## Cloudflare API MCP OAuth callback.
 ## Redirect URI: https://hermes.mia.cx/mcp-oauth/cloudflare-api/callback
-## Requires the Hermes callback listener on athena-hephaestus to bind :18766 beyond loopback.
+## Requires the Hermes callback listener on brontes to bind :18766 beyond loopback.
 apiVersion: v1
 kind: Service
 metadata:
@@ -139,7 +139,7 @@ metadata:
 addressType: IPv4
 endpoints:
   - addresses:
-      - "10.0.3.2"  # athena-hephaestus
+      - "10.0.3.3"  # brontes
     conditions:
       ready: true
 ports:

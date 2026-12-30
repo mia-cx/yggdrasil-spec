@@ -19,14 +19,14 @@ The [connection contract](https://github.com/mia-cx/yggdrasil-spec/issues/12#iss
 | Property  | Value                                    |
 | --------- | ---------------------------------------- |
 | Type      | External service proxied through Traefik |
-| Host      | `athena-hephaestus`                      |
-| Backend   | `10.0.3.2:9119`                          |
+| Host      | `brontes`                                |
+| Backend   | `10.0.3.3:9119`                          |
 | Namespace | `hermes`                                 |
 | URL       | `https://hermes.yggdrasil.mia.cx`        |
 | Auth      | Hermes dashboard OIDC via Authentik      |
 | Storage   | On host (`~/.hermes`)                    |
 
-Hermes Dashboard runs directly on `athena-hephaestus` as a systemd user service. K3s exposes it through a selector-less Service and EndpointSlice, then Traefik terminates TLS and forwards traffic to `10.0.3.2:9119`.
+Hermes Dashboard runs directly on `brontes` as a systemd user service. K3s exposes it through a selector-less Service and EndpointSlice, then Traefik terminates TLS and forwards traffic to `10.0.3.3:9119`.
 
 ## Manifests
 
@@ -45,7 +45,7 @@ Hermes Dashboard runs directly on `athena-hephaestus` as a systemd user service.
 
 ## Host Service
 
-The dashboard process should be kept alive on `athena-hephaestus` with the `hermes-dashboard` user service:
+The dashboard process should be kept alive on `brontes` with the `hermes-dashboard` user service:
 
 ```bash
 systemctl --user status hermes-dashboard --no-pager

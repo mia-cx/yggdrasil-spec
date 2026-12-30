@@ -46,7 +46,7 @@ Application services running in the K3s cluster. For platform-level components (
 | Vaultwarden   | `vaultwarden/server:1.36.0`                               | 80   | `vaultwarden` | Password management          |
 | Pelican Panel | --                                                        | 80   | `pelican`     | Game server management       |
 | OpenSpeedTest | `docker.io/openspeedtest/latest:latest`                   | 3000 | `speedtest`   | Public bandwidth testing     |
-| Hermes Dashboard | external process on `athena-hephaestus`                | 9119 | `hermes`      | Remote Hermes dashboard      |
+| Hermes Dashboard | external process on `brontes`                          | 9119 | `hermes`      | Remote Hermes dashboard      |
 
 ## Common Patterns
 
